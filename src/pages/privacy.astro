@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import NeedsCopy from '../components/NeedsCopy.astro';
+---
+<Base
+  title="Privacy"
+  description="How The Right Hemisphere GARD website handles hosting, analytics, logs, and links to external services."
+>
+  <PageHero
+    kicker="Privacy"
+    heading="Privacy Notice"
+    lede="This notice explains what this website does and does not collect. It is written to be read, not to be agreed to."
+  />
+
+  <section class="band-white">
+    <div class="shell prose measure">
+      <NeedsCopy from="client's legal or privacy adviser">
+        This page is a draft describing the site as currently built. It must be reviewed and
+        approved before launch, and re-reviewed before analytics, any form, embedded media,
+        or a donation link is enabled.
+      </NeedsCopy>
+
+      <h2>What this site collects</h2>
+      <p>
+        This is a static website. It has no accounts, no newsletter signup, no comments, and
+        no on-site payment processing. There is no contact form and no contact page, so the
+        site does not receive messages from visitors.
+      </p>
+
+      <h2>Analytics</h2>
+      <p>
+        No analytics are enabled on this site at present. If analytics are added, they will
+        be privacy-conscious and aggregate, limited to whether resources are opened or
+        downloaded and which pages people reach. They will not record message text, form
+        field values, search terms, or persistent cross-site advertising identifiers.
+      </p>
+
+      <h2>Hosting and server logs</h2>
+      <NeedsCopy>
+        Needs the confirmed hosting provider and the log retention period once the domain and
+        infrastructure decision is final.
+      </NeedsCopy>
+
+      <h2>Cookies</h2>
+      <p>
+        This site sets no cookies of its own and embeds no third-party video or tracking
+        scripts. Fonts are served from this site rather than from a third-party font service.
+      </p>
+
+      <h2>Links to other sites</h2>
+      <p>
+        Some resources link to other organizations, such as the PBS documentary page. Those
+        sites have their own privacy policies and may set their own cookies. Following a link
+        from here means their terms apply, not ours.
+      </p>
+
+      <h2>Please do not send health information</h2>
+      <p>
+        Do not send medical records, diagnoses, treatment details, or other sensitive personal
+        health information to the GARD through this website. We do not invite or collect
+        detailed health histories, and this site is not a patient portal.
+      </p>
+
+      <h2>Questions</h2>
+      <NeedsCopy>
+        TODO(content): needs a route for questions about this notice. The site has no contact
+        page or monitored address yet.
+      </NeedsCopy>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,253 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'events'>;
+  /* Heading level, so the card suits its section without skipping a level. */
+  level?: 2 | 3;
+  past?: boolean;
+}
+const { entry, level = 3, past = false } = Astro.props;
+const e = entry.data;
+const Heading = `h${level}` as 'h2' | 'h3';
+
+const FORMAT_LABEL: Record<string, string> = {
+  'in-person': 'In person',
+  online: 'Online',
+  hybrid: 'In person and online'
+};
+
+const AUDIENCE_LABEL: Record<string, string> = {
+  'survivor-family': 'Survivors and families',
+  'clinician-researcher': 'Clinicians and researchers',
+  'donor-supporter': 'Donors and supporters',
+  all: 'All audiences'
+};
+
+/* `allDay` and the resolved instants come from the collection's transform in
+   src/content.config.ts — see src/lib/datetime.ts for why. All-day events are
+   formatted in UTC so the displayed date cannot slip a day backwards. */
+const isAllDay = e.allDay;
+/* Announced for a month, not yet scheduled to a day. */
+const isMonthOnly = e.datePrecision === 'month';
+const tz = isAllDay ? 'UTC' : e.timezone;
+const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-US', { ...opts, timeZone: tz }).format(d);
+
+const sameDay = e.end ? fmt(e.start, { dateStyle: 'short' }) === fmt(e.end, { dateStyle: 'short' }) : true;
+
+const dayLabel = isMonthOnly
+  ? fmt(e.start, { month: 'long', year: 'numeric' })
+  : fmt(e.start, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+/* HTML5 accepts a bare year-month, which is exactly as much as is known. */
+const startAttr = isMonthOnly ? e.start.toISOString().slice(0, 7) : e.start.toISOString();
+
+const timeLabel = isAllDay
+  ? null
+  : e.end && sameDay
+    ? `${fmt(e.start, { timeStyle: 'short' })} – ${fmt(e.end, { timeStyle: 'short' })} ${fmt(e.start, { timeZoneName: 'short' }).split(' ').pop()}`
+    : `${fmt(e.start, { timeStyle: 'short' })} ${fmt(e.start, { timeZoneName: 'short' }).split(' ').pop()}`;
+const endDayLabel =
+  e.end && !sameDay ? fmt(e.end, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : null;
+
+// Split parts for the date block, so the numeral can be sized independently.
+// With no day known, the year takes the numeral's place.
+const monthShort = fmt(e.start, { month: 'short' });
+const dayNum = isMonthOnly ? fmt(e.start, { year: 'numeric' }) : fmt(e.start, { day: 'numeric' });
+
+/* A blank line in the YAML summary survives folding as a newline. Split on it
+   so each block becomes a real <p>: a bare "\n" inside one paragraph is a
+   visual break only, which a screen reader would read straight through. */
+const summaryParagraphs = e.summary.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+
+const primaryUrl = e.registrationUrl ?? e.joinUrl ?? null;
+const ctaLabel = e.ctaLabel ?? (e.registrationUrl ? 'Register' : e.joinUrl ? 'Join online' : null);
+const isCancelled = e.status === 'cancelled';
+---
+{/* `data-ends` lets the page correct a stale build in the browser: a static
+    site's idea of "upcoming" is frozen at deploy time. See events.astro. */}
+<article
+  class:list={['ecard', past && 'is-past', isCancelled && 'is-cancelled']}
+  data-event
+  data-ends={e.endsAt.toISOString()}
+>
+  <div class="ecard__date" aria-hidden="true">
+    <span class="ecard__month">{monthShort}</span>
+    <span class:list={['ecard__day', isMonthOnly && 'is-year']}>{dayNum}</span>
+  </div>
+
+  <div class="ecard__body">
+    <Heading>{e.title}</Heading>
+
+    {/* The visible date block above is decorative; this carries the real,
+        machine-readable date for assistive tech and for search engines. */}
+    <p class="ecard__when">
+      <time datetime={startAttr}>{dayLabel}</time>
+      {endDayLabel && <> – <time datetime={e.end!.toISOString()}>{endDayLabel}</time></>}
+      {timeLabel && <span class="ecard__time">{timeLabel}</span>}
+    </p>
+
+    <div class="ecard__summary">
+      {summaryParagraphs.map((text) => <p>{text}</p>)}
+    </div>
+
+    {e.status !== 'scheduled' && (
+      /* Stated in words, never by styling alone. */
+      <p class="ecard__status">
+        <strong>{e.status === 'cancelled' ? 'Cancelled.' : 'Postponed.'}</strong> {e.statusNote}
+      </p>
+    )}
+
+    {e.pending && <span class="pending">{e.pending}</span>}
+
+    <div class="tags">
+      <span class="tag">{FORMAT_LABEL[e.format]}</span>
+      {e.audiences.map((a) => <span class="tag">{AUDIENCE_LABEL[a]}</span>)}
+    </div>
+  </div>
+
+  <div class="ecard__side">
+    <b>Where</b>
+    <span>{e.format === 'online' ? 'Online' : (e.venue ?? <span class="bracket">[venue to be confirmed]</span>)}</span>
+
+    {primaryUrl && !isCancelled && !past ? (
+      <>
+        <a class="ecard__cta" href={primaryUrl} rel="noopener" data-cta-live>
+          <span class="pillbox">{ctaLabel} <span aria-hidden="true">↗</span></span>
+        </a>
+        {/* Swapped in by the page script if this event turns out to have
+            passed since the build. Both states ship so the swap is a `hidden`
+            toggle, not DOM construction. */}
+        <span class="ecard__cta" data-cta-passed hidden>
+          <span class="pillbox pillbox--quiet">This event has passed</span>
+        </span>
+      </>
+    ) : (
+      <span class="ecard__cta">
+        <span class="pillbox pillbox--quiet">
+          {isCancelled ? 'Cancelled' : past ? 'This event has passed' : 'Details to come'}
+        </span>
+      </span>
+    )}
+  </div>
+
+  {e.flyer && (
+    /* Full-width row under the three columns. Never scaled past its native
+       size — the flyer has text baked into it, and upscaling would blur the
+       one thing that has to stay readable. Everything the flyer says is also
+       said in the card's own text, so nobody depends on reading the image. */
+    <figure class="ecard__flyer">
+      <Image src={e.flyer} alt={e.flyerAlt!} widths={[420, 772]} sizes="(max-width: 52rem) 85vw, 772px" loading="lazy" />
+      <figcaption>{e.flyerCredit}</figcaption>
+    </figure>
+  )}
+</article>
+
+<style>
+  .ecard {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 16rem);
+    overflow: hidden;
+    transition: box-shadow .18s ease, border-color .18s ease;
+  }
+  .ecard:hover { box-shadow: var(--shadow-lift); border-color: transparent; }
+
+  .ecard__date {
+    background: var(--mist);
+    padding: var(--s4) var(--s3);
+    display: flex; flex-direction: column; align-items: flex-start; gap: .1rem;
+  }
+  .ecard__month {
+    font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+    font-weight: 700; color: var(--ink);
+  }
+  .ecard__day { font-family: var(--serif); font-size: 2.2rem; line-height: 1; color: var(--ink); }
+  /* A year is four glyphs where a day number is one or two. */
+  .ecard__day.is-year { font-size: 1.5rem; }
+
+  .ecard__body { padding: var(--s4); }
+  .ecard h2, .ecard h3 { font-size: clamp(1.25rem, 1.1rem + .6vw, 1.55rem); margin-bottom: .4rem; }
+  .ecard__when { font-size: .95rem; color: var(--slate); font-weight: 600; }
+  .ecard__time { display: block; font-weight: 400; }
+  .ecard__summary {
+    margin-top: .6rem;
+    font-size: 1.01rem;
+    color: color-mix(in srgb, var(--charcoal) 84%, var(--white));
+    max-width: 56ch;
+  }
+  .ecard__summary p + p { margin-top: .55rem; }
+  .ecard__status {
+    margin-top: .6rem; font-size: .95rem; color: var(--mulberry); max-width: 56ch;
+  }
+
+  .ecard__side {
+    padding: var(--s4) var(--s3);
+    background: var(--ivory);
+    display: flex; flex-direction: column; gap: .35rem;
+    font-size: .86rem; color: var(--slate);
+  }
+  .ecard__side b {
+    display: block; font-size: .66rem; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--charcoal);
+  }
+
+  .ecard__cta {
+    margin-top: auto; padding-top: var(--s3); align-self: flex-start;
+    font-weight: 600; font-size: .95rem; color: var(--ink); text-decoration: none;
+  }
+  .pillbox {
+    background: var(--ink); color: var(--ivory);
+    border-radius: var(--r-pill); padding: .6rem 1.05rem;
+    display: inline-flex; gap: .5rem; align-items: center;
+    white-space: nowrap; transition: background .16s ease;
+  }
+  a.ecard__cta:hover .pillbox { background: var(--mulberry); }
+  .pillbox--quiet {
+    background: transparent; color: var(--slate);
+    border: 1px dashed var(--line-2); font-weight: 600;
+  }
+
+  /* Past and cancelled events stay fully legible — they are de-emphasised by
+     layout and wording, never by dropping contrast below AA. */
+  .is-past { background: var(--ivory); }
+  .is-past .ecard__date { background: color-mix(in srgb, var(--mist) 55%, var(--ivory)); }
+  .is-cancelled .ecard h2, .is-cancelled .ecard h3 { text-decoration: line-through; }
+
+  .ecard__flyer {
+    grid-column: 1 / -1;
+    margin: 0;   /* the UA default for <figure> is 1em 40px */
+    border-top: 1px solid var(--line);
+    /* Full-width band, but indented past the date column so the image lines
+       up with the title and summary rather than with the card's edge. */
+    padding: var(--s4) var(--s4) var(--s4) calc(7.5rem + var(--s4));
+    background: var(--ivory);
+  }
+  .ecard__flyer img {
+    display: block;
+    width: 100%;
+    max-width: 772px;   /* native width — do not upscale text-in-image */
+    height: auto;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+  }
+  .ecard__flyer figcaption {
+    margin-top: .5rem;
+    font-size: .8rem;
+    color: var(--slate);
+    max-width: 772px;
+  }
+
+  @media (max-width: 1000px) {
+    .ecard { grid-template-columns: 1fr; }
+    .ecard__date { flex-direction: row; align-items: baseline; gap: .5rem; padding: var(--s2) var(--s4); }
+    .ecard__day { font-size: 1.4rem; }
+    .ecard__side { border-top: 1px solid var(--line); }
+    /* The date column is gone at this width, so drop the indent with it. */
+    .ecard__flyer { padding: var(--s3); }
+  }
+</style>

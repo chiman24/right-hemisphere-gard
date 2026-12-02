@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'gardians'>;
+  /* Heading level, so the profile suits its section without skipping a level. */
+  level?: 2 | 3;
+}
+const { entry, level = 3 } = Astro.props;
+const g = entry.data;
+const Heading = `h${level}` as 'h2' | 'h3';
+
+/* Without a photo, a circle with their initials keeps the row complete. Drops
+   honorifics and credentials ("Dr.", "M.D.") so "Linda Fetko, M.D." reads LF. */
+const words = g.name
+  .split(',')[0]
+  .trim()
+  .split(/\s+/)
+  .filter((w) => !/^(dr|mr|mrs|ms|mx)\.?$/i.test(w));
+const initials = (words.length > 1 ? [words[0], words.at(-1)!] : words)
+  .map((w) => w[0].toUpperCase())
+  .join('');
+---
+<article class="gardian">
+  <div class="gardian__photo">
+    {g.portrait ? (
+      <Image src={g.portrait} alt={g.portraitAlt!} widths={[160, 320]} sizes="(max-width: 600px) 80px, 128px" loading="lazy" />
+    ) : (
+      /* Decorative: the name is the heading right beside it. */
+      <span class="gardian__initials" aria-hidden="true">{initials}</span>
+    )}
+  </div>
+  <div class="gardian__body">
+    <Heading>{g.name}</Heading>
+    {g.roleTitle && <p class="gardian__role">{g.roleTitle}</p>}
+    {g.bio && <p class="gardian__bio">{g.bio}</p>}
+    {g.pending && <span class="pending">{g.pending}</span>}
+  </div>
+</article>
+
+<style>
+  .gardian {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: clamp(var(--s3), 3vw, var(--s4));
+    align-items: start;
+    padding-block: var(--s4);
+    border-top: 1px solid color-mix(in srgb, var(--brass) 42%, transparent);
+  }
+  .gardian:first-child { border-top: 0; padding-top: 0; }
+
+  .gardian__photo img,
+  .gardian__initials {
+    display: block;
+    width: 8rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+  }
+  /* Headshots are usually portrait with little room above the head, so the
+     square crop is anchored to the top of the photo. Any lower and the
+     circle cuts off the top of the head. */
+  .gardian__photo img { height: auto; object-fit: cover; object-position: 50% 0; }
+  .gardian__initials {
+    display: grid;
+    place-items: center;
+    background: var(--mist);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 2.2rem;
+    letter-spacing: .04em;
+  }
+
+  .gardian h2, .gardian h3 {
+    font-size: clamp(1.35rem, 1.15rem + .8vw, 1.7rem);
+    letter-spacing: -.01em;
+  }
+  .gardian__role {
+    margin-top: .25rem;
+    font-size: .9rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--slate);
+  }
+  .gardian__bio {
+    margin-top: var(--s2);
+    max-width: 62ch;
+    color: color-mix(in srgb, var(--charcoal) 88%, var(--ivory));
+  }
+  .gardian .pending { margin-top: var(--s2); }
+
+  @media (max-width: 600px) {
+    .gardian { grid-template-columns: 5rem minmax(0, 1fr); }
+    .gardian__photo img, .gardian__initials { width: 5rem; }
+    .gardian__initials { font-size: 1.5rem; }
+  }
+</style>

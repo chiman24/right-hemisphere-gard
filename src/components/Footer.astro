@@ -1,0 +1,113 @@
+---
+import { SITE } from '../site.config.mjs';
+const year = new Date().getFullYear();
+
+const siteLinks = [
+  { label: 'Home', href: '/' },
+  { label: 'About the GARD', href: '/about/' },
+  { label: 'Lived Experience', href: '/lived-experience/' },
+  { label: 'Resources', href: '/resources/' },
+  { label: 'Events', href: '/events/' },
+  { label: 'Get Involved', href: '/get-involved/' },
+  { label: 'Privacy', href: '/privacy/' },
+  { label: 'Accessibility', href: '/accessibility/' }
+];
+---
+<footer class="on-ink">
+  <div class="shell">
+    <div class="foot__top">
+      <p class="foot__mission">{SITE.tagline}.</p>
+
+      <div class="foot">
+        <h2>Site</h2>
+        <ul>
+          {siteLinks.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </div>
+
+      <div class="foot">
+        <h2>Support</h2>
+        <ul>
+          <li>
+            {SITE.donate.enabled ? (
+              <a href={SITE.donate.url}>{SITE.donate.label} <span aria-hidden="true">↗</span><br /><small>Opens an external site</small></a>
+            ) : (
+              <span class="foot__pending">Donation link placeholder — omitted until the external platform is confirmed.</span>
+            )}
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot__bottom">
+      <p class="disclaimer">{SITE.disclaimer}</p>
+      <p>
+        {SITE.acknowledgment ?? (
+          <span class="foot__pending">[Institutional acknowledgment placeholder]</span>
+        )}
+      </p>
+      <p>© {year} {SITE.name}. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--ink);
+    color: color-mix(in srgb, var(--ivory) 78%, transparent);
+    padding-block: var(--s6) var(--s4);
+    font-size: .95rem;
+  }
+  footer a {
+    color: var(--ivory);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--ivory) 22%, transparent);
+  }
+  footer a:hover { border-bottom-color: var(--brass); }
+
+  .foot__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+    gap: var(--s4) var(--s3);
+    padding-bottom: var(--s5);
+    border-bottom: 1px solid color-mix(in srgb, var(--ivory) 16%, transparent);
+  }
+  .foot__mission {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    line-height: 1.45;
+    color: var(--ivory);
+    max-width: 34ch;
+  }
+
+  .foot h2 {
+    font-family: var(--sans);
+    font-size: .72rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--brass);
+    margin-bottom: var(--s2);
+  }
+  .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+
+  .foot__pending { color: var(--brass); font-weight: 600; }
+
+  .foot__bottom {
+    padding-top: var(--s4);
+    display: grid;
+    gap: var(--s3);
+    font-size: .86rem;
+    color: color-mix(in srgb, var(--ivory) 60%, transparent);
+  }
+  .disclaimer {
+    border-left: 2px solid var(--brass);
+    padding-left: var(--s2);
+    max-width: 78ch;
+  }
+
+  @media (max-width: 760px) {
+    .foot__top { grid-template-columns: 1fr 1fr; }
+    .foot__mission { grid-column: 1 / -1; }
+  }
+</style>

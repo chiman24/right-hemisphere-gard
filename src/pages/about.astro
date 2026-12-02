@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import GardianProfile from '../components/GardianProfile.astro';
+import NeedsCopy from '../components/NeedsCopy.astro';
+
+const gardians = (await getCollection('gardians')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base
+  title="About the GARD"
+  description="The Right Hemisphere GARDians: the survivors, caregivers, clinicians, and researchers who carry the work of The Right Hemisphere GARD."
+>
+  <PageHero
+    kicker="About the GARD"
+    heading="The People Behind the GARD"
+    lede="The Right Hemisphere GARD (General Advisory for Research Development) is run with Dr. Jamila Minga's lab at Duke. The people who carry the work are called GARDians: survivors, caregivers, clinicians, and researchers working side by side."
+  />
+
+  <section class="band-white">
+    <div class="shell">
+      <section class="roster" aria-labelledby="gardians-heading">
+        <h2 id="gardians-heading">Right Hemisphere GARDians</h2>
+        {/* TODO(asset): remaining biographies from "Right GARD Biographies.docx",
+            and final photos once the client's photo session is done. */}
+        <NeedsCopy>More biographies and photographs to come.</NeedsCopy>
+        {gardians.length === 0 ? (
+          <p class="empty">The roster is not published yet.</p>
+        ) : (
+          <div class="roster__list">
+            {gardians.map((entry) => <GardianProfile entry={entry} />)}
+          </div>
+        )}
+      </section>
+    </div>
+  </section>
+
+  <section class="band-mist">
+    <div class="shell"><div class="prose measure">
+      <h2>Hear from the community</h2>
+      <p>
+        Survivors and caregivers describe life after right hemisphere stroke in their own
+        words on <a href="/lived-experience/">Lived Experience</a>. To help with research, see
+        <a href="/get-involved/">Get Involved</a>.
+      </p>
+    </div></div>
+  </section>
+</Base>
+
+<style>
+  /* Nested <section>, so cancel the global section padding. */
+  .roster { padding-block: 0; max-width: 58rem; }
+  .roster > h2 {
+    font-size: clamp(1.6rem, 1.25rem + 1.4vw, 2.15rem);
+    padding-bottom: var(--s2);
+    border-bottom: 2px solid var(--ink);
+  }
+  .roster__list { margin-top: var(--s4); }
+  .empty {
+    margin-top: var(--s4);
+    padding: var(--s4);
+    background: var(--ivory);
+    border: 1px dashed var(--line-2);
+    border-radius: var(--r-lg);
+  }
+</style>

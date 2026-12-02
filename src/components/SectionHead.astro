@@ -1,0 +1,14 @@
+---
+interface Props {
+  kicker?: string;
+  heading: string;
+  lede?: string;
+  align?: 'center' | 'left';
+}
+const { kicker, heading, lede, align = 'center' } = Astro.props;
+---
+<div class:list={['sec-head', align === 'left' && 'sec-head--left']}>
+  {kicker && <span class="kicker">{kicker}</span>}
+  <h2>{heading}</h2>
+  {lede && <p>{lede}</p>}
+</div>

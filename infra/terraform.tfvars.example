@@ -1,0 +1,28 @@
+# Copy to terraform.tfvars (gitignored) and fill in the TODOs.
+
+project = "right-hemisphere-gard"
+
+# TODO: no domain registered yet. Both of these are required, and the hosted
+# zone must already exist in the target AWS account before `terraform apply`.
+domain_name      = "TODO www.example.com"
+hosted_zone_name = "TODO example.com"
+
+# Must match the GitHub repo's EXACT casing. The OIDC trust policy matches
+# repo:<owner>/<repo>:ref:refs/heads/main with StringLike, which is
+# case-sensitive — a mismatch shows up as an opaque AssumeRoleWithWebIdentity
+# denial. Name the repo all-lowercase to keep this simple.
+github_repo = "TODO your-gh-user/right-hemisphere-gard"
+
+# Set to false if this AWS account already has the GitHub OIDC
+# provider (e.g. you created it for a previous client site).
+create_oidc_provider = true
+
+# --- preview stacks only; omit both in production -----------------
+# Puts the whole site behind HTTP basic auth at the edge, so an
+# unfinished build can be shown to a client without being public.
+# The value lands in the CloudFront Function source and in the state
+# file, so use a throwaway credential, never a reused one.
+# basic_auth = "client:change-me"
+#
+# Sends X-Robots-Tag: noindex, nofollow on every response.
+# noindex = true

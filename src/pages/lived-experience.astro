@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import StoryEntry from '../components/StoryEntry.astro';
+
+const stories = (await getCollection('stories')).sort((a, b) => b.data.sharedDate.getTime() - a.data.sharedDate.getTime());
+
+/* A story has to say something: either answers to prompts, or prose in its
+   body. The schema cannot see the Markdown body, so the check lives here. */
+for (const entry of stories) {
+  if (!entry.data.responses?.length && !entry.body?.trim()) {
+    throw new Error(
+      `Story "${entry.id}" has neither \`responses\` nor a Markdown body, so it would render as an empty listing. Give it one or the other.`
+    );
+  }
+}
+
+---
+<Base
+  title="Living with Right Hemisphere Stroke"
+  description="Survivors of right hemisphere stroke describe, in their own words, what changed, what helps, and what they wish other people understood."
+>
+  <PageHero
+    kicker="Lived Experience"
+    heading="Living with Right Hemisphere Stroke"
+    lede="Personal accounts from right hemisphere stroke survivors and caregivers, in their own words."
+  />
+
+  <section class="band-white">
+    <div class="shell">
+      {stories.length === 0 ? (
+        <p class="empty">No stories are published yet.</p>
+      ) : (
+        <div class="stories">
+          {stories.map((entry) => <StoryEntry entry={entry} />)}
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .stories { margin-top: var(--s4); }
+  .empty {
+    margin-top: var(--s4);
+    max-width: 60ch;
+    padding: var(--s4);
+    background: var(--ivory);
+    border: 1px dashed var(--line-2);
+    border-radius: var(--r-lg);
+    color: var(--charcoal);
+  }
+</style>

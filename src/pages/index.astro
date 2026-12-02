@@ -1,0 +1,204 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import PlaceholderFigure from '../components/PlaceholderFigure.astro';
+import NeedsCopy from '../components/NeedsCopy.astro';
+import { SITE } from '../site.config.mjs';
+---
+<Base>
+  <!-- 1. Hero -->
+  <section class="hero">
+    <svg class="hero__arcs" viewBox="0 0 1200 520" aria-hidden="true" focusable="false">
+      <g fill="none" stroke-width="1">
+        <circle cx="470" cy="260" r="250" stroke="#B08A4B" stroke-opacity=".35" />
+        <circle cx="730" cy="260" r="250" stroke="#42647E" stroke-opacity=".22" />
+        <circle cx="470" cy="260" r="180" stroke="#42647E" stroke-opacity=".14" />
+        <circle cx="730" cy="260" r="180" stroke="#B08A4B" stroke-opacity=".18" />
+      </g>
+    </svg>
+    <div class="shell hero__inner">
+      <h1>Connection Creates Clarity</h1>
+      <p class="hero__lede">
+        Engaging and supporting individuals affected by right hemisphere stroke.
+      </p>
+      <div class="actions actions--center">
+        <a class="btn btn--primary" href="/resources/">Explore Resources <span aria-hidden="true">→</span></a>
+        <a class="btn btn--soft" href="/about/">About the GARD</a>
+      </div>
+
+      {/* TODO(asset): hero photograph. Swap this plate for an <Image> once the
+          client supplies a cleared community photo. */}
+      <PlaceholderFigure
+        label="Community photography placeholder"
+        crop="21:9"
+        brief="A wide documentary frame: several people seated in conversation around a table — survivors, a family member, a clinician, a researcher. Natural light, calm room, no clinical props. Alt text names the setting and the exchange."
+      />
+    </div>
+  </section>
+
+  <!-- 2. Why the GARD exists, mission and vision: one section, directly under
+       the hero image. This is the only place the mission is stated. -->
+  <section class="band-white">
+    <div class="shell">
+      <SectionHead kicker="Why the GARD exists" heading="Lived Experience and Research, in Partnership" align="left" />
+      <div class="mission__grid">
+        <svg
+          class="venn"
+          viewBox="0 0 360 300"
+          role="img"
+          aria-label="Two overlapping circles labelled lived experience and research, with a shared area labelled shared priorities."
+        >
+          <circle cx="140" cy="140" r="102" fill="#B08A4B" fill-opacity=".10" stroke="#B08A4B" stroke-opacity=".55" />
+          <circle cx="220" cy="140" r="102" fill="#42647E" fill-opacity=".10" stroke="#42647E" stroke-opacity=".5" />
+          <text x="70" y="140" fill="#17233B" font-family="Source Serif 4, Georgia, serif" font-size="15">Lived</text>
+          <text x="58" y="160" fill="#17233B" font-family="Source Serif 4, Georgia, serif" font-size="15">experience</text>
+          <text x="250" y="150" fill="#17233B" font-family="Source Serif 4, Georgia, serif" font-size="15">Research</text>
+          <text x="180" y="272" text-anchor="middle" fill="#7A3652" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="700" letter-spacing="1.6">SHARED PRIORITIES</text>
+          <line x1="180" y1="240" x2="180" y2="258" stroke="#7A3652" stroke-opacity=".6" />
+        </svg>
+
+        <div class="mission__body">
+          <NeedsCopy>Needs the founding story and the date the GARD was established.</NeedsCopy>
+          <p>
+            <span class="deffirst">Right hemisphere stroke</span> — also described as right
+            hemisphere brain damage, or RHD — can affect communication, attention, and daily life
+            in ways that often go unrecognized.
+          </p>
+
+          <h3>Mission</h3>
+          <p>
+            The Right Hemisphere GARD brings together survivors, families, and researchers in
+            partnership to share perspectives, exchange ideas, and offer guidance on research
+            and program development through open conversation and community engagement. We work
+            to ensure that research reflects the real needs, goals, and hopes of those affected
+            with right hemisphere stroke.
+          </p>
+
+          <h3>Vision</h3>
+          <p>
+            The Right Hemisphere GARD envisions an engaged and informed community to foster
+            collaboration and outreach; increase access to resources, education, and support;
+            and enhance language, health, and holistic well-being for individuals affected by
+            right hemisphere stroke.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Route into the resource library -->
+  <section class="final">
+    <div class="shell">
+      <div class="final__card">
+        <h2>Begin With Information You Can Use</h2>
+        <p>
+          Research articles, guides, books, and video about right hemisphere stroke, gathered
+          in one place for everyone.
+        </p>
+        <div class="actions actions--center">
+          <a class="btn btn--primary" href="/resources/">Explore Resources <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Donors and supporters: always the last section before the footer. -->
+  <section class="supporters">
+    <div class="shell narrow">
+      <span class="kicker">Donors and supporters</span>
+      <h2>Support Knowledge, Connection, and Visibility</h2>
+      <p>
+        Visibility, resources, and collaboration matter for everyone affected by right
+        hemisphere stroke. Support helps put credible information in reach of the people who
+        need it, and keeps survivors and families involved in shaping the work.
+      </p>
+      {SITE.donate.enabled && (
+        <div class="actions actions--center">
+          <a class="btn btn--primary" href={SITE.donate.url}>
+            {SITE.donate.label} <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* --- hero --- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(3.5rem, 7vw, 5.5rem);
+    padding-bottom: 0;
+    text-align: center;
+  }
+  .hero__arcs {
+    position: absolute; top: -14%; left: 50%; transform: translateX(-50%);
+    width: min(1400px, 150%); opacity: .55; pointer-events: none;
+  }
+  .hero__inner { position: relative; }
+  .hero h1 {
+    /* Brief type scale: hero 56-72px desktop, 38-48px mobile. */
+    font-size: clamp(2.4rem, 1.2rem + 4.4vw, 4.2rem);
+    line-height: 1.06;
+    letter-spacing: -.024em;
+    text-wrap: balance;
+    max-width: 17ch;
+    margin-inline: auto;
+  }
+  /* One line on desktop: the sentence is ~72 characters, so no 58ch cap.
+     Where it must wrap (phones), balance it so "stroke." is not orphaned. */
+  .hero__lede {
+    margin: var(--s3) auto 0;
+    max-width: none;
+    text-wrap: balance;
+    font-size: clamp(1.1rem, 1rem + .45vw, 1.3rem);
+    color: color-mix(in srgb, var(--charcoal) 86%, var(--ivory));
+  }
+
+  /* --- mission --- */
+  /* The schematic is a small supporting figure now, not half the section. */
+  .mission__grid {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .venn { width: 100%; max-width: 12.5rem; height: auto; }
+  .mission__body { max-width: 64ch; }
+  .mission__body > * + * { margin-top: var(--s3); }
+  .mission__body h3 {
+    font-size: clamp(1.25rem, 1.1rem + .6vw, 1.55rem);
+    margin-top: var(--s5);
+  }
+  .deffirst { font-style: italic; color: var(--ink); }
+
+  /* --- final --- */
+  .final { text-align: center; }
+  .final__card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: clamp(2.5rem, 6vw, 4.5rem) var(--s4);
+    position: relative;
+    overflow: hidden;
+  }
+  .final__card::before {
+    content: ''; position: absolute; left: 50%; top: -160px; transform: translateX(-50%);
+    width: 520px; height: 520px; border-radius: 50%; border: 1px solid var(--brass); opacity: .25;
+  }
+  .final h2 { font-size: clamp(1.95rem, 1.4rem + 2.3vw, 2.9rem); position: relative; text-wrap: balance; max-width: 24ch; margin-inline: auto; }
+  .final p { margin: var(--s3) auto 0; max-width: 54ch; font-size: 1.1rem; position: relative; }
+  .final .actions { position: relative; }
+
+  /* --- supporters --- */
+  .supporters { background: var(--white); text-align: center; border-top: 1px solid var(--line); }
+  .supporters h2 { font-size: clamp(1.7rem, 1.3rem + 1.8vw, 2.4rem); margin-top: .4rem; text-wrap: balance; }
+  .supporters p { margin: var(--s3) auto 0; max-width: 58ch; font-size: 1.08rem; }
+
+  @media (max-width: 760px) {
+    section { padding-block: var(--s6); }
+    .mission__grid { grid-template-columns: 1fr; gap: var(--s3); }
+    .venn { max-width: 10rem; }
+  }
+</style>

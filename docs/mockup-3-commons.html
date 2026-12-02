@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Right Hemisphere GARD — Direction C: The Commons</title>
+<meta name="description" content="A community advancing life after right hemisphere stroke. Resources for survivors, families, clinicians, researchers, and supporters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300..700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17233B;
+  --ivory:#F7F4EE;
+  --charcoal:#252A34;
+  --slate:#42647E;
+  --mulberry:#7A3652;
+  --mist:#DDE7EB;
+  --brass:#B08A4B;
+  --brass-ink:#836026;   /* AA-safe brass for small text on light surfaces */
+  --white:#FFFFFF;
+
+  --line:color-mix(in srgb, var(--ink) 12%, transparent);
+  --line-2:color-mix(in srgb, var(--ink) 22%, transparent);
+
+  --serif:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans:"Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+
+  --r-sm:8px; --r-md:14px; --r-lg:22px; --r-pill:999px;
+  --shadow:0 1px 2px color-mix(in srgb,var(--ink) 6%, transparent), 0 12px 28px -18px color-mix(in srgb,var(--ink) 40%, transparent);
+  --shadow-lift:0 2px 4px color-mix(in srgb,var(--ink) 8%, transparent), 0 22px 44px -24px color-mix(in srgb,var(--ink) 48%, transparent);
+
+  --shell:1200px;
+  --gutter:clamp(1.25rem, 4vw, 3rem);
+  --s1:.5rem; --s2:1rem; --s3:1.5rem; --s4:2rem; --s5:3rem; --s6:4.5rem; --s7:6.5rem;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0;background:var(--ivory);color:var(--charcoal);
+  font-family:var(--sans);font-size:clamp(1.0625rem,.98rem + .35vw,1.1875rem);
+  line-height:1.68;font-weight:380;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:var(--serif);color:var(--ink);font-weight:400;line-height:1.16;letter-spacing:-.012em;margin:0}
+p{margin:0}
+a{color:var(--slate)}
+img,svg{max-width:100%;display:block}
+
+:focus-visible{outline:3px solid var(--mulberry);outline-offset:3px;border-radius:var(--r-sm)}
+.on-ink :focus-visible{outline-color:var(--brass)}
+.skip{position:absolute;left:var(--gutter);top:-4rem;z-index:200;background:var(--ink);color:var(--ivory);
+  padding:.75rem 1.25rem;border-radius:0 0 var(--r-sm) var(--r-sm);font-weight:600;text-decoration:none;transition:top .18s ease}
+.skip:focus{top:0}
+
+.shell{width:100%;max-width:var(--shell);margin-inline:auto;padding-inline:var(--gutter)}
+.narrow{max-width:760px;margin-inline:auto}
+.measure{max-width:64ch}
+
+/* ---------- header ---------- */
+.masthead{position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--ivory) 92%, transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.masthead__inner{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:80px}
+.wordmark{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--ink)}
+.wordmark__mark{width:36px;height:36px;flex:none;border-radius:50%;background:var(--mist);position:relative}
+.wordmark__mark::after{content:"";position:absolute;left:9px;top:6px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--brass)}
+.wordmark__text{font-family:var(--serif);font-size:1.15rem;line-height:1.1}
+.wordmark__text small{display:block;font-family:var(--sans);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--slate);font-weight:700;margin-top:.15rem}
+.nav{display:flex;gap:clamp(.5rem,1.2vw,1.1rem);align-items:center}
+.nav a{color:var(--charcoal);text-decoration:none;font-size:.97rem;font-weight:500;padding:.45rem .7rem;border-radius:var(--r-pill)}
+.nav a:hover{background:var(--mist);color:var(--ink)}
+.nav a.is-key{background:var(--ink);color:var(--ivory);font-weight:600}
+.nav a.is-key:hover{background:var(--charcoal)}
+.donate{font-family:var(--sans);font-size:.9rem;font-weight:600;color:var(--slate);background:transparent;
+  border:1px dashed var(--line-2);border-radius:var(--r-pill);padding:.5rem .95rem;cursor:not-allowed;line-height:1.2;text-align:center}
+.donate small{display:block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--brass-ink);font-weight:700}
+.menu-btn{display:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;padding-top:clamp(3.5rem,7vw,5.5rem);padding-bottom:0;text-align:center}
+.hero__arcs{position:absolute;top:-14%;left:50%;transform:translateX(-50%);width:min(1400px,150%);opacity:.55;pointer-events:none}
+.hero__inner{position:relative}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.6rem;
+  font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--slate);
+  background:var(--white);border:1px solid var(--line);border-radius:var(--r-pill);padding:.4rem 1rem;
+}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brass)}
+.hero h1{
+  margin-top:var(--s4);font-size:clamp(2.4rem,1.2rem + 4.4vw,4.2rem);
+  line-height:1.06;letter-spacing:-.024em;text-wrap:balance;max-width:17ch;margin-inline:auto;
+}
+.hero__lede{margin:var(--s3) auto 0;max-width:58ch;font-size:clamp(1.1rem,1rem + .45vw,1.3rem);color:color-mix(in srgb,var(--charcoal) 86%, var(--ivory))}
+.actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4);align-items:center}
+.actions--center{justify-content:center}
+.btn{
+  font-family:var(--sans);font-size:1rem;font-weight:600;text-decoration:none;
+  display:inline-flex;align-items:center;gap:.55rem;padding:.9rem 1.7rem;border-radius:var(--r-pill);
+  border:1px solid transparent;transition:transform .16s ease,background .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.btn--primary{background:var(--ink);color:var(--ivory);box-shadow:var(--shadow)}
+.btn--primary:hover{background:var(--charcoal);transform:translateY(-2px);box-shadow:var(--shadow-lift)}
+.btn--soft{background:var(--white);color:var(--ink);border-color:var(--line-2)}
+.btn--soft:hover{background:var(--mist);border-color:transparent;transform:translateY(-2px)}
+.btn--light{background:var(--ivory);color:var(--ink)}
+.btn--light:hover{background:var(--white);transform:translateY(-2px)}
+.btn--outline-light{border-color:color-mix(in srgb,var(--ivory) 45%, transparent);color:var(--ivory)}
+.btn--outline-light:hover{background:color-mix(in srgb,var(--ivory) 12%, transparent)}
+
+/* wide plate under hero */
+.hero__plate{
+  margin-top:clamp(2.5rem,5vw,4rem);
+  border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line-2);
+  background:
+    repeating-linear-gradient(115deg, color-mix(in srgb,var(--mist) 60%, transparent) 0 3px, transparent 3px 14px),
+    var(--white);
+  aspect-ratio:21/9;position:relative;display:flex;align-items:flex-end;padding:var(--s4);text-align:left;
+  box-shadow:var(--shadow);
+}
+.hero__plate figcaption{
+  background:var(--white);border-radius:var(--r-md);padding:.9rem 1.1rem;max-width:46ch;
+  font-size:.9rem;line-height:1.5;color:var(--slate);box-shadow:var(--shadow);
+}
+.hero__plate figcaption b{display:block;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mulberry);margin-bottom:.3rem}
+.crop-chip{position:absolute;top:var(--s3);right:var(--s3);background:var(--ink);color:var(--ivory);
+  font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;padding:.3rem .7rem;border-radius:var(--r-pill)}
+
+/* ---------- sections ---------- */
+section{padding-block:var(--s7)}
+.band-white{background:var(--white)}
+.band-mist{background:var(--mist)}
+.band-ink{background:var(--ink);color:color-mix(in srgb,var(--ivory) 86%, transparent)}
+.band-ink h2,.band-ink h3{color:var(--ivory)}
+.sec-head{text-align:center;max-width:62ch;margin-inline:auto;margin-bottom:var(--s5)}
+.sec-head--left{text-align:left;margin-inline:0}
+.kicker{
+  display:inline-block;font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;
+  color:var(--slate);margin-bottom:var(--s2);
+}
+.band-ink .kicker{color:var(--brass)}
+.sec-head h2{font-size:clamp(1.9rem,1.3rem + 2.2vw,2.85rem);text-wrap:balance}
+.sec-head p{margin-top:var(--s2);font-size:1.1rem;color:color-mix(in srgb,var(--charcoal) 86%, var(--white))}
+
+/* ---------- audience cards ---------- */
+.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3)}
+.acard{
+  background:var(--white);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s4);display:flex;flex-direction:column;position:relative;overflow:hidden;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.band-white .acard{background:var(--ivory)}
+.acard:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift);border-color:transparent}
+.acard__arc{position:absolute;top:-42px;right:-42px;width:132px;height:132px;border-radius:50%;border:1px solid var(--brass);opacity:.4}
+.acard__arc::after{content:"";position:absolute;inset:20px;border-radius:50%;border:1px solid var(--slate);opacity:.35}
+.acard h3{font-size:clamp(1.28rem,1.1rem + .6vw,1.6rem);margin-bottom:.6rem;position:relative}
+.acard p{font-size:1.02rem;color:color-mix(in srgb,var(--charcoal) 84%, var(--white));position:relative}
+.acard__link{
+  margin-top:var(--s4);align-self:flex-start;font-weight:600;font-size:.95rem;color:var(--ink);
+  text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;
+  background:var(--mist);border-radius:var(--r-pill);padding:.5rem 1.05rem;transition:background .16s ease,color .16s ease;
+}
+.band-white .acard__link{background:var(--mist)}
+.acard__link:hover{background:var(--ink);color:var(--ivory)}
+.acard__link .arw{transition:transform .16s ease}
+.acard__link:hover .arw{transform:translateX(3px)}
+
+/* ---------- mission ---------- */
+.mission__grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.mission__quote{font-family:var(--serif);font-size:clamp(1.4rem,1.1rem + 1.3vw,2rem);line-height:1.4;color:var(--ink)}
+.mission__body p+p{margin-top:var(--s3)}
+.venn{width:100%;height:auto}
+.deffirst{font-style:italic;color:var(--ink)}
+
+/* ---------- focus tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s3)}
+.tile{
+  border-radius:var(--r-lg);padding:var(--s5) var(--s4);text-decoration:none;color:inherit;
+  display:block;position:relative;overflow:hidden;border:1px solid var(--line);
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.tile:nth-child(odd){background:var(--ivory)}
+.tile:nth-child(even){background:var(--mist)}
+.tile:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+.tile__n{
+  position:absolute;top:var(--s3);right:var(--s4);font-family:var(--serif);
+  font-size:3.2rem;line-height:1;color:color-mix(in srgb, var(--ink) 42%, transparent);
+}
+.tile h3{font-size:clamp(1.3rem,1.15rem + .65vw,1.7rem);margin-bottom:.55rem;max-width:16ch}
+.tile p{font-size:1.02rem;color:color-mix(in srgb,var(--charcoal) 84%, var(--white));max-width:40ch}
+.tile__go{display:inline-flex;align-items:center;gap:.45rem;margin-top:var(--s3);font-weight:600;font-size:.95rem;color:var(--slate)}
+.tile:hover .tile__go{color:var(--mulberry)}
+
+/* ---------- resources ---------- */
+.res-stack{display:grid;gap:var(--s3)}
+.rcard{
+  background:var(--white);border:1px solid var(--line);border-radius:var(--r-lg);
+  display:grid;grid-template-columns:7.5rem minmax(0,1fr) minmax(0,18rem);
+  overflow:hidden;transition:box-shadow .18s ease,border-color .18s ease;
+}
+.rcard:hover{box-shadow:var(--shadow-lift);border-color:transparent}
+.rcard__rail{
+  background:var(--mist);padding:var(--s4) var(--s3);
+  display:flex;flex-direction:column;gap:.4rem;align-items:flex-start;justify-content:flex-start;
+}
+.rcard__fmt{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--ink)}
+.rcard__glyph{font-size:1.5rem;line-height:1;color:var(--slate)}
+.rcard__body{padding:var(--s4)}
+.rcard h3{font-size:clamp(1.25rem,1.1rem + .6vw,1.55rem);margin-bottom:.5rem}
+.rcard h3 a{color:inherit;text-decoration:none;text-decoration-color:var(--brass);text-underline-offset:5px}
+.rcard h3 a:hover{text-decoration:underline}
+.rcard p{font-size:1.01rem;color:color-mix(in srgb,var(--charcoal) 84%, var(--white));max-width:56ch}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:var(--s3)}
+.tag{font-size:.76rem;font-weight:600;background:var(--ivory);border:1px solid var(--line);color:var(--slate);padding:.2rem .65rem;border-radius:var(--r-pill)}
+.rcard__side{
+  padding:var(--s4) var(--s3);background:var(--ivory);display:flex;flex-direction:column;gap:.35rem;
+  font-size:.86rem;color:var(--slate);
+}
+.rcard__side b{display:block;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--charcoal);margin-top:.5rem}
+.rcard__side b:first-of-type{margin-top:0}
+.rcard__cta{
+  margin-top:auto;padding-top:var(--s3);align-self:flex-start;
+  display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.95rem;color:var(--ink);text-decoration:none;
+}
+.rcard__cta span.pillbox{background:var(--ink);color:var(--ivory);border-radius:var(--r-pill);padding:.6rem 1.05rem;display:inline-flex;gap:.5rem;align-items:center;white-space:nowrap;transition:background .16s ease}
+.rcard__cta:hover span.pillbox{background:var(--mulberry)}
+.bracket{color:var(--mulberry);font-weight:600}
+.pending{font-size:.8rem;color:var(--mulberry);margin-top:.5rem;display:block;line-height:1.4}
+
+/* ---------- collaboration ---------- */
+.collab{text-align:center}
+.collab h2{font-size:clamp(2rem,1.35rem + 2.6vw,3.1rem);max-width:23ch;margin-inline:auto;text-wrap:balance}
+.collab p{max-width:58ch;margin:var(--s3) auto 0;font-size:1.12rem}
+.collab__arc{margin:0 auto var(--s4);width:min(220px,50vw)}
+
+/* ---------- final ---------- */
+.final{background:var(--white);text-align:center}
+.final__card{
+  background:var(--ivory);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:clamp(2.5rem,6vw,4.5rem) var(--s4);position:relative;overflow:hidden;
+}
+.final__card::before{
+  content:"";position:absolute;left:50%;top:-160px;transform:translateX(-50%);
+  width:520px;height:520px;border-radius:50%;border:1px solid var(--brass);opacity:.25;
+}
+.final h2{font-size:clamp(1.95rem,1.4rem + 2.3vw,2.9rem);position:relative;text-wrap:balance;max-width:24ch;margin-inline:auto}
+.final p{margin:var(--s3) auto 0;max-width:54ch;font-size:1.1rem;position:relative}
+.final .actions{position:relative}
+
+/* ---------- footer ---------- */
+footer{background:var(--ink);color:color-mix(in srgb,var(--ivory) 78%, transparent);padding-block:var(--s6) var(--s4);font-size:.95rem}
+footer a{color:var(--ivory);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--ivory) 22%, transparent)}
+footer a:hover{border-bottom-color:var(--brass)}
+.foot__top{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:var(--s4) var(--s3);padding-bottom:var(--s5);border-bottom:1px solid color-mix(in srgb,var(--ivory) 16%, transparent)}
+.foot__mission{font-family:var(--serif);font-size:1.15rem;line-height:1.45;color:var(--ivory);max-width:34ch}
+.foot h2{font-family:var(--sans);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--brass);margin-bottom:var(--s2)}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.foot__bottom{padding-top:var(--s4);display:grid;gap:var(--s3);font-size:.86rem;color:color-mix(in srgb,var(--ivory) 60%, transparent)}
+.disclaimer{border-left:2px solid var(--brass);padding-left:var(--s2);max-width:78ch}
+
+@media (max-width:1000px){
+  .cards-3{grid-template-columns:1fr}
+  .mission__grid{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr}
+  .rcard{grid-template-columns:1fr}
+  .rcard__rail{flex-direction:row;align-items:center;gap:.75rem;padding:var(--s2) var(--s4)}
+  .rcard__side{border-top:1px solid var(--line)}
+  .hero__plate{aspect-ratio:16/9}
+}
+@media (max-width:760px){
+  .nav,.donate{display:none}
+  .menu-btn{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--sans);font-size:.95rem;font-weight:600;
+    background:var(--white);color:var(--ink);border:1px solid var(--line-2);border-radius:var(--r-pill);padding:.55rem 1rem;cursor:pointer}
+  section{padding-block:var(--s6)}
+  .hero__plate{aspect-ratio:4/3;padding:var(--s3)}
+  .foot__top{grid-template-columns:1fr 1fr}
+  .foot__mission{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+@media print{.masthead{position:static}.band-ink,footer{background:#fff!important;color:#000!important}.band-ink h2{color:#000!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="masthead">
+  <div class="shell masthead__inner">
+    <a class="wordmark" href="#" aria-label="The Right Hemisphere GARD — home">
+      <span class="wordmark__mark" aria-hidden="true"></span>
+      <span class="wordmark__text">The Right Hemisphere GARD<small>Logo placeholder</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#">About</a>
+      <a href="#">Philanthropy</a>
+      <a href="#">Community</a>
+      <a href="#resources" class="is-key">Resources</a>
+      <a href="#">Advocacy</a>
+      <a href="#">Contact</a>
+    </nav>
+    <button class="donate" type="button" disabled aria-disabled="true"><small>Placeholder</small>Support the GARD</button>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <svg class="hero__arcs" viewBox="0 0 1200 520" aria-hidden="true" focusable="false">
+      <g fill="none" stroke-width="1">
+        <circle cx="470" cy="260" r="250" stroke="#B08A4B" stroke-opacity=".35"/>
+        <circle cx="730" cy="260" r="250" stroke="#42647E" stroke-opacity=".22"/>
+        <circle cx="470" cy="260" r="180" stroke="#42647E" stroke-opacity=".14"/>
+        <circle cx="730" cy="260" r="180" stroke="#B08A4B" stroke-opacity=".18"/>
+      </g>
+    </svg>
+    <div class="shell hero__inner">
+      <!-- <p class="eyebrow">Connection creates clarity</p> -->
+      <h1>Engaging and supporting individuals affected by right hemisphere stroke</h1>
+      <p class="hero__lede">The Right Hemisphere GARD brings survivors, families, clinicians, and researchers together to share knowledge, strengthen resources, and help shape work that reflects lived experience.</p>
+      <div class="actions actions--center">
+        <a class="btn btn--primary" href="#resources">Explore Resources <span aria-hidden="true">→</span></a>
+        <a class="btn btn--soft" href="#">Learn About the GARD</a>
+      </div>
+
+      <figure class="hero__plate" style="margin-inline:0">
+        <span class="crop-chip">Crop 21:9</span>
+        <figcaption>
+          <b>Community photography placeholder</b>
+          A wide documentary frame: several people seated in conversation around a table — survivors, a family member, a clinician, a researcher. Natural light, calm room, no clinical props. Alt text names the setting and the exchange.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- audience pathways -->
+  <section class="band-white">
+    <div class="shell">
+      <div class="sec-head">
+        <span class="kicker">Equal starting points</span>
+        <h2>Find a Starting Point</h2>
+        <p>Resources and information are organized for everyone connected to right hemisphere stroke. You never have to identify yourself to read anything here.</p>
+      </div>
+      <div class="cards-3">
+        <article class="acard">
+          <span class="acard__arc" aria-hidden="true"></span>
+          <h3>Survivors and Families</h3>
+          <p>Understand the GARD, find plain-language resources, and explore lived-experience materials.</p>
+          <a class="acard__link" href="#">Start here <span class="arw" aria-hidden="true">→</span></a>
+        </article>
+        <article class="acard">
+          <span class="acard__arc" aria-hidden="true"></span>
+          <h3>Clinicians and Researchers</h3>
+          <p>Access manuscripts, educational materials, and information about community-informed work.</p>
+          <a class="acard__link" href="#">Start here <span class="arw" aria-hidden="true">→</span></a>
+        </article>
+        <article class="acard">
+          <span class="acard__arc" aria-hidden="true"></span>
+          <h3>Donors and Supporters</h3>
+          <p>Learn why visibility, resources, and collaboration matter, and how to support the mission.</p>
+          <a class="acard__link" href="#">Start here <span class="arw" aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- mission -->
+  <section>
+    <div class="shell">
+      <div class="sec-head sec-head--left">
+        <span class="kicker">Mission and vision</span>
+        <h2>Lived Experience and Research, in Partnership</h2>
+      </div>
+      <div class="mission__grid">
+        <svg class="venn" viewBox="0 0 360 300" role="img" aria-label="Two overlapping circles labelled lived experience and research, with a shared area labelled shared priorities.">
+          <circle cx="140" cy="140" r="102" fill="#B08A4B" fill-opacity=".10" stroke="#B08A4B" stroke-opacity=".55"/>
+          <circle cx="220" cy="140" r="102" fill="#42647E" fill-opacity=".10" stroke="#42647E" stroke-opacity=".5"/>
+          <text x="70" y="140" fill="#17233B" font-family="Source Serif 4, Georgia, serif" font-size="15">Lived</text>
+          <text x="58" y="160" fill="#17233B" font-family="Source Serif 4, Georgia, serif" font-size="15">experience</text>
+          <text x="250" y="150" fill="#17233B" font-family="Source Serif 4, Georgia, serif" font-size="15">Research</text>
+          <text x="180" y="272" text-anchor="middle" fill="#7A3652" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="700" letter-spacing="1.6">SHARED PRIORITIES</text>
+          <line x1="180" y1="240" x2="180" y2="258" stroke="#7A3652" stroke-opacity=".6"/>
+        </svg>
+        <div class="mission__body">
+          <p class="mission__quote">The GARD brings together survivors, families, and researchers in partnership to share perspectives, exchange ideas, and offer guidance on research and program development.</p>
+          <p>We work to ensure that research reflects the real needs, goals, and hopes of those affected by right hemisphere stroke. Survivors and families are contributors to that work, not only its audience.</p>
+          <p><span class="deffirst">Right hemisphere stroke</span> — also described as right hemisphere damage, or RHD — can affect communication, attention, and daily life in ways that often go unrecognized.</p>
+          <div class="actions">
+            <a class="btn btn--primary" href="#">Read Our Mission <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- focus tiles -->
+  <section class="band-white">
+    <div class="shell">
+      <div class="sec-head">
+        <span class="kicker">How the work is organized</span>
+        <h2>Four Connected Areas of Focus</h2>
+        <p>Four equal areas of work, each with a dedicated page.</p>
+      </div>
+      <div class="tiles">
+        <a class="tile" href="#">
+          <span class="tile__n" aria-hidden="true">01</span>
+          <h3>Philanthropy</h3>
+          <p>Build support for resources, outreach, and mission-aligned work.</p>
+          <span class="tile__go">Go to Philanthropy <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="tile" href="#">
+          <span class="tile__n" aria-hidden="true">02</span>
+          <h3>Community Engagement</h3>
+          <p>Create space for conversation, exchange, and shared priorities.</p>
+          <span class="tile__go">Go to Community Engagement <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="tile" href="#">
+          <span class="tile__n" aria-hidden="true">03</span>
+          <h3>Resources</h3>
+          <p>Improve access to educational, research, and lived-experience materials.</p>
+          <span class="tile__go">Go to Resources <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="tile" href="#">
+          <span class="tile__n" aria-hidden="true">04</span>
+          <h3>Advocacy</h3>
+          <p>Increase visibility and understanding of right hemisphere stroke.</p>
+          <span class="tile__go">Go to Advocacy <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- resources -->
+  <section id="resources">
+    <div class="shell">
+      <div class="sec-head">
+        <span class="kicker">Featured library</span>
+        <h2>Start With These Resources</h2>
+        <p>Every record states its format, source, and what selecting it does — open an external site, or download a file whose type and size are shown first.</p>
+      </div>
+
+      <div class="res-stack">
+
+        <article class="rcard">
+          <div class="rcard__rail"><span class="rcard__glyph" aria-hidden="true">▶</span><span class="rcard__fmt">Video</span></div>
+          <div class="rcard__body">
+            <h3><a href="https://www.pbs.org/video/rhd-hidden-diagnosis-7hkubk/" rel="noopener">RHD: Hidden Diagnosis</a></h3>
+            <p>This documentary explores the impact of right hemisphere brain damage after stroke and follows survivors as well as a university-based communication treatment group.</p>
+            <div class="tags"><span class="tag">All audiences</span><span class="tag">Understanding right hemisphere stroke</span><span class="tag">Video and media</span></div>
+          </div>
+          <div class="rcard__side">
+            <b>Source</b><span>PBS</span>
+            <b>Access</b><span>External page — opens pbs.org</span>
+            <b>Last reviewed</b><span class="bracket">[date]</span>
+            <a class="rcard__cta" href="https://www.pbs.org/video/rhd-hidden-diagnosis-7hkubk/" rel="noopener"><span class="pillbox">Watch on PBS <span aria-hidden="true">↗</span></span></a>
+          </div>
+        </article>
+
+        <article class="rcard">
+          <div class="rcard__rail"><span class="rcard__glyph" aria-hidden="true">§</span><span class="rcard__fmt">Manuscript</span></div>
+          <div class="rcard__body">
+            <h3><a href="#">Apragmatism Manuscript</a></h3>
+            <p>A research manuscript on apragmatism following right hemisphere stroke. Abstract, authorship, and publication details are confirmed during implementation.</p>
+            <div class="tags"><span class="tag">Clinicians and researchers</span><span class="tag">Communication and apragmatism</span></div>
+            <span class="pending">Placeholder: file, authorship, and permission status to be supplied before launch.</span>
+          </div>
+          <div class="rcard__side">
+            <b>Source</b><span class="bracket">[author placeholder]</span>
+            <b>File</b><span>PDF · <span class="bracket">[≈ size]</span></span>
+            <b>Published</b><span class="bracket">[date]</span>
+            <a class="rcard__cta" href="#"><span class="pillbox">Download Manuscript <span aria-hidden="true">↓</span></span></a>
+          </div>
+        </article>
+
+        <article class="rcard">
+          <div class="rcard__rail"><span class="rcard__glyph" aria-hidden="true">§</span><span class="rcard__fmt">Manuscript</span></div>
+          <div class="rcard__body">
+            <h3><a href="#">ICD-10-CM Code Manuscript</a></h3>
+            <p>A manuscript addressing diagnostic coding for right hemisphere stroke. Claims and citations require subject-matter review before publication.</p>
+            <div class="tags"><span class="tag">Clinicians and researchers</span><span class="tag">Research and clinical materials</span></div>
+            <span class="pending">Placeholder: file, authorship, and permission status to be supplied before launch.</span>
+          </div>
+          <div class="rcard__side">
+            <b>Source</b><span class="bracket">[author placeholder]</span>
+            <b>File</b><span>PDF · <span class="bracket">[≈ size]</span></span>
+            <b>Published</b><span class="bracket">[date]</span>
+            <a class="rcard__cta" href="#"><span class="pillbox">Download Manuscript <span aria-hidden="true">↓</span></span></a>
+          </div>
+        </article>
+
+        <article class="rcard">
+          <div class="rcard__rail"><span class="rcard__glyph" aria-hidden="true">❐</span><span class="rcard__fmt">Brochure</span></div>
+          <div class="rcard__body">
+            <h3><a href="#">Apragmatism Brochure</a></h3>
+            <p>A plain-language introduction to apragmatism written for survivors, families, and anyone new to the topic.</p>
+            <div class="tags"><span class="tag">Survivors and families</span><span class="tag">Communication and apragmatism</span></div>
+            <span class="pending">Placeholder: file, edition date, and accessibility status to be supplied before launch.</span>
+          </div>
+          <div class="rcard__side">
+            <b>Source</b><span>The Right Hemisphere GARD</span>
+            <b>File</b><span>PDF · <span class="bracket">[≈ size]</span></span>
+            <b>Edition</b><span class="bracket">[date]</span>
+            <a class="rcard__cta" href="#"><span class="pillbox">Download Brochure <span aria-hidden="true">↓</span></span></a>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="actions actions--center" style="margin-top:var(--s5)">
+        <a class="btn btn--soft" href="#">View All Resources <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- collaboration -->
+  <section class="band-ink collab on-ink">
+    <div class="shell narrow">
+      <svg class="collab__arc" viewBox="0 0 200 110" aria-hidden="true" focusable="false">
+        <g fill="none" stroke-width="1">
+          <path d="M10 100 A90 90 0 0 1 190 100" stroke="#B08A4B" stroke-opacity=".8"/>
+          <path d="M40 100 A60 60 0 0 1 160 100" stroke="#DDE7EB" stroke-opacity=".45"/>
+          <path d="M70 100 A30 30 0 0 1 130 100" stroke="#DDE7EB" stroke-opacity=".25"/>
+        </g>
+      </svg>
+      <span class="kicker">Community engagement</span>
+      <h2>Better Work Begins With Better Listening</h2>
+      <p>Open conversation helps researchers and program leaders understand what matters in daily life. The GARD creates opportunities for perspectives to be shared, questions to be explored, and priorities to be shaped together.</p>
+      <div class="actions actions--center">
+        <a class="btn btn--light" href="#">Explore Community Engagement <span aria-hidden="true">→</span></a>
+        <a class="btn btn--outline-light" href="#">Contact the GARD</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- final -->
+  <section class="final">
+    <div class="shell">
+      <div class="final__card">
+        <h2>Begin With Information You Can Use</h2>
+        <p>Explore resources for survivors, families, clinicians, researchers, and supporters of the right hemisphere stroke community.</p>
+        <div class="actions actions--center">
+          <a class="btn btn--primary" href="#resources">Explore Resources <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="shell">
+    <div class="foot__top">
+      <p class="foot__mission">A collaborative community where the lived experience of right hemisphere stroke informs research, education, resources, philanthropy, and advocacy.</p>
+      <div class="foot">
+        <h2>Focus Areas</h2>
+        <ul><li><a href="#">Philanthropy</a></li><li><a href="#">Community Engagement</a></li><li><a href="#">Resources</a></li><li><a href="#">Advocacy</a></li></ul>
+      </div>
+      <div class="foot">
+        <h2>Site</h2>
+        <ul><li><a href="#">About</a></li><li><a href="#">Resources</a></li><li><a href="#">Contact</a></li><li><a href="#">Privacy</a></li><li><a href="#">Accessibility</a></li></ul>
+      </div>
+      <div class="foot">
+        <h2>Support</h2>
+        <ul><li><span style="color:var(--brass);font-weight:600">[Donation link placeholder — omitted until the external platform is confirmed]</span></li></ul>
+      </div>
+    </div>
+    <div class="foot__bottom">
+      <p class="disclaimer">The Right Hemisphere GARD website provides general educational information. It is not medical advice, diagnosis, or treatment, and it is not an emergency service. Contact a qualified clinician for individual guidance. In an emergency, contact local emergency services.</p>
+      <p><span style="color:var(--brass);font-weight:600">[Institutional acknowledgment placeholder]</span></p>
+      <p>© 2026 The Right Hemisphere GARD. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

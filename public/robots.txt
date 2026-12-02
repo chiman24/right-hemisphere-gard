@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Sitemap line intentionally omitted: no domain yet, and @astrojs/sitemap
+# is not installed. Restore it on domain day (see DEPLOY.md).

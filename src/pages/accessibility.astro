@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import NeedsCopy from '../components/NeedsCopy.astro';
+---
+<Base
+  title="Accessibility"
+  description="The Right Hemisphere GARD's accessibility commitment, known limitations, and how to report a problem."
+>
+  <PageHero
+    kicker="Accessibility"
+    heading="Accessibility at The Right Hemisphere GARD"
+    lede="Many of the people this site is for navigate visual, motor, attention, communication, or cognitive barriers. Accessibility is a requirement of the work, not a final checklist."
+  />
+
+  <section class="band-white">
+    <div class="shell prose measure">
+      <h2>Our commitment</h2>
+      <p>
+        This site targets WCAG 2.2 Level AA. That means semantic structure and one clear
+        heading order per page, every function operable by keyboard alone, visible focus
+        indicators on every background, text that resizes and reflows without horizontal
+        scrolling, and no meaning carried by colour alone.
+      </p>
+
+      <h2>Motion</h2>
+      <p>
+        Nothing on this site auto-plays, auto-rotates, or moves on its own. Decorative
+        transitions are switched off entirely when your device asks for reduced motion.
+      </p>
+
+      <h2>Documents and video</h2>
+      <p>
+        A site can meet its own accessibility requirements while the documents it links to
+        remain unusable. Each downloadable document is checked for reading order, searchable
+        text, headings, meaningful link text, document title, language, image alternative
+        text, and table structure. Where remediation is still pending, the resource record
+        says so and points to an alternative.
+      </p>
+
+      <h2>Known limitations</h2>
+      <NeedsCopy>
+        To be completed after the pre-launch accessibility review. Any issue that is accepted
+        rather than fixed belongs here in plain language, with the alternative route.
+      </NeedsCopy>
+
+      <h2>Report a problem</h2>
+      <p>
+        If any part of this site or any document linked from it is difficult or impossible to
+        use, please tell us. Describe the page and what happened — you do not need to know
+        the technical cause.
+      </p>
+      <NeedsCopy>
+        TODO(content): needs a route for reporting accessibility problems. The site has no
+        contact page or monitored address, so there is nowhere to send a report yet.
+      </NeedsCopy>
+    </div>
+  </section>
+</Base>

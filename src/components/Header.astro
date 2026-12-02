@@ -1,0 +1,340 @@
+---
+import { SITE } from '../site.config.mjs';
+
+// trailingSlash is 'ignore', so normalise before comparing to nav hrefs.
+const withSlash = (p: string) => (p.endsWith('/') ? p : `${p}/`);
+const path = withSlash(Astro.url.pathname);
+
+const menuId = (label: string) => `${label.toLowerCase().replace(/\s+/g, '-')}-menu`;
+
+// True when the current page is the group's own page or one of its children.
+// Drives a visual-only active state: there is no honest ARIA for "ancestor of
+// the current page", so we don't invent one.
+const inSection = (item: { href: string; children?: { href: string }[] }) =>
+  path === item.href || (item.children ?? []).some((c) => c.href === path);
+---
+<header class="masthead">
+  <div class="shell masthead__inner">
+    <a class="wordmark" href="/" aria-label={`${SITE.name} — home`}>
+      <span class="wordmark__mark" aria-hidden="true"></span>
+      <span class="wordmark__text">
+        {SITE.name}
+        <small>Logo placeholder</small>
+      </span>
+    </a>
+
+    <nav class="nav" id="primary-nav" aria-label="Primary">
+      {SITE.nav.map((item) => item.children ? (
+        /* Link plus a separate disclosure toggle (WAI-ARIA APG disclosure
+           navigation). Two controls, not one, so "go to the section page" and
+           "reveal its pages" are independently reachable by keyboard. */
+        <div class:list={['nav__group', inSection(item) && 'is-section']} data-nav-group>
+          <a
+            href={item.href}
+            aria-current={path === item.href ? 'page' : undefined}
+          >{item.label}</a>
+          <button
+            type="button"
+            class="nav__toggle"
+            aria-expanded="false"
+            aria-controls={menuId(item.label)}
+            data-nav-toggle
+          >
+            <span class="visually-hidden">{item.label} submenu</span>
+            <svg class="chev" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false">
+              <path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <ul class="nav__menu" id={menuId(item.label)} hidden>
+            {item.children.map((child) => (
+              <li>
+                <a
+                  href={child.href}
+                  aria-current={path === child.href ? 'page' : undefined}
+                >{child.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <a
+          href={item.href}
+          class={item.key ? 'is-key' : undefined}
+          aria-current={path === item.href ? 'page' : undefined}
+        >{item.label}</a>
+      ))}
+    </nav>
+
+    {SITE.donate.enabled ? (
+      <a class="donate donate--live" href={SITE.donate.url}>
+        {SITE.donate.label}
+        <small>Opens an external site</small>
+      </a>
+    ) : (
+      /* Not a <button disabled>: that is a focus-skipping dead-end control.
+         The brief asks to omit or disable the donation link "without creating
+         a dead end", so this is inert text until the platform is confirmed. */
+      <p class="donate">
+        <small>Placeholder</small>
+        Support the GARD
+      </p>
+    )}
+
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="primary-nav" data-menu-btn>
+      Menu
+    </button>
+  </div>
+</header>
+
+<noscript>
+  <style>
+    /* Without JS the toggle can never open the panel, so show the nav
+       outright and hide the button rather than stranding mobile visitors. */
+    @media (max-width: 1080px) {
+      .masthead .nav { display: flex !important; flex-wrap: wrap; width: 100%; padding-bottom: var(--s2); }
+      .masthead .menu-btn { display: none !important; }
+    }
+
+    /* Same for the dropdown: its toggle is inert without JS, so hide it and
+       reveal the submenu on hover or keyboard focus instead. `!important` is
+       needed to beat the UA stylesheet's `[hidden] { display: none }`.
+       The group's own link (e.g. /about/) is the real safety net — even if
+       this fallback fails, no page becomes unreachable from the nav. */
+    .masthead .nav__toggle { display: none !important; }
+    .masthead .nav__group:hover .nav__menu,
+    .masthead .nav__group:focus-within .nav__menu { display: block !important; }
+  </style>
+</noscript>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const nav = document.getElementById('primary-nav');
+
+  if (btn && nav) {
+    const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      nav.toggleAttribute('data-open', open);
+    };
+
+    btn.addEventListener('click', () => setOpen(!isOpen()));
+
+    // Escape closes and returns focus to the trigger.
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+
+    // Following a link should not leave the panel open behind the new page
+    // (and in-page anchors would otherwise scroll under an open panel).
+    nav.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('a')) setOpen(false);
+    });
+  }
+
+  // --- nav dropdowns (disclosure pattern) ---------------------------------
+  for (const group of document.querySelectorAll<HTMLElement>('[data-nav-group]')) {
+    const toggle = group.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+    const menu = group.querySelector<HTMLElement>('.nav__menu');
+    if (!toggle || !menu) continue;
+
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+    };
+
+    // The menu is only hidden by the `hidden` attribute, so it is present and
+    // readable if this script never runs. See the <noscript> block above.
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    // Escape closes and returns focus to the trigger.
+    group.addEventListener('keydown', (event) => {
+      if ((event as KeyboardEvent).key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    // Tabbing out of the group closes it — otherwise an open menu is left
+    // floating over the page with focus somewhere else entirely.
+    group.addEventListener('focusout', (event) => {
+      const next = (event as FocusEvent).relatedTarget as Node | null;
+      if (isOpen() && (!next || !group.contains(next))) setOpen(false);
+    });
+
+    // Clicking anywhere outside closes it.
+    document.addEventListener('click', (event) => {
+      if (isOpen() && !group.contains(event.target as Node)) setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .masthead {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: color-mix(in srgb, var(--ivory) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .masthead__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+    min-height: 80px;
+    /* Wrap is the safety net. The three items need ~1085px and the shell
+       offers 1104px, so they sit on one row as in the mockup at full width;
+       between the mobile breakpoint and ~1180px they wrap to two rows rather
+       than overflowing the page. nowrap here is a reflow failure. */
+    flex-wrap: wrap;
+  }
+
+  .wordmark { display: flex; align-items: center; gap: .7rem; text-decoration: none; color: var(--ink); }
+  .wordmark__mark {
+    width: 36px; height: 36px; flex: none;
+    border-radius: 50%; background: var(--mist); position: relative;
+  }
+  .wordmark__mark::after {
+    content: ''; position: absolute; left: 9px; top: 6px;
+    width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--brass);
+  }
+  .wordmark__text { font-family: var(--serif); font-size: 1.15rem; line-height: 1.1; }
+  .wordmark__text small {
+    display: block; font-family: var(--sans); font-size: .64rem;
+    letter-spacing: .16em; text-transform: uppercase;
+    color: var(--slate); font-weight: 700; margin-top: .15rem;
+  }
+
+  .nav { display: flex; gap: clamp(.5rem, 1.2vw, 1.1rem); align-items: center; }
+  .nav a {
+    color: var(--charcoal); text-decoration: none; font-size: .97rem;
+    font-weight: 500; padding: .45rem .7rem; border-radius: var(--r-pill);
+  }
+  .nav a:hover { background: var(--mist); color: var(--ink); }
+  .nav a.is-key { background: var(--ink); color: var(--ivory); font-weight: 600; }
+  .nav a.is-key:hover { background: var(--charcoal); }
+  /* Current page is marked by an underline as well as weight — never colour alone. */
+  .nav a[aria-current='page'] { font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+
+  /* --- dropdown ------------------------------------------------------- */
+  .nav__group { position: relative; display: flex; align-items: center; gap: 0; }
+  .nav__group > a { padding-right: .35rem; }
+
+  /* Visual-only marker that the current page lives in this section. Weight
+     plus underline, so it does not depend on colour. */
+  .nav__group.is-section > a { font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+
+  .nav__toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: 0; cursor: pointer;
+    color: var(--charcoal); padding: .45rem .55rem .45rem .2rem;
+    border-radius: var(--r-pill);
+  }
+  .nav__toggle:hover { background: var(--mist); color: var(--ink); }
+  .chev { transition: transform .16s ease; }
+  .nav__toggle[aria-expanded='true'] .chev { transform: rotate(180deg); }
+
+  .nav__menu {
+    position: absolute;
+    top: calc(100% + .55rem);
+    left: 0;
+    z-index: 10;
+    min-width: 15rem;
+    margin: 0;
+    padding: .4rem;
+    list-style: none;
+    background: var(--white);
+    /* Deliberately darker than --line-2. This panel floats over the page, and
+       white-on-ivory is only ~1.04:1, so the edge is the main cue that it is a
+       separate layer. --line-2 measured 1.56:1 against the page behind it;
+       50% ink clears the 3:1 non-text threshold. */
+    border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-lift);
+  }
+  .nav__menu li { margin: 0; }
+  .nav__menu a {
+    display: block;
+    padding: .6rem .8rem;
+    border-radius: var(--r-sm);
+    font-size: .95rem;
+    white-space: nowrap;
+  }
+  .nav__menu a:hover { background: var(--mist); color: var(--ink); }
+
+  .donate {
+    font-family: var(--sans); font-size: .9rem; font-weight: 600;
+    color: var(--slate); background: transparent;
+    border: 1px dashed var(--line-2); border-radius: var(--r-pill);
+    padding: .5rem .95rem; line-height: 1.2; text-align: center; margin: 0;
+  }
+  .donate small {
+    display: block; font-size: .62rem; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--brass-ink); font-weight: 700;
+  }
+  .donate--live {
+    border-style: solid; border-color: transparent;
+    background: var(--mulberry); color: var(--white); text-decoration: none;
+  }
+  .donate--live small { color: color-mix(in srgb, var(--white) 82%, transparent); }
+
+  .menu-btn { display: none; }
+
+  /* Measured: wordmark 290 + nav 466 + donate 144 + two 24px gaps = 948px of
+     content. With --gutter at 4vw that needs a viewport of ~1030px, so the
+     1080px breakpoint keeps the masthead on a single row above it.
+     Re-measure this whenever a nav item is added or removed — the nav was
+     481px with the Focus Areas dropdown and Contact, before they were
+     replaced by Home and Get Involved.
+
+     Below the breakpoint the nav collapses — the brief allows a collapsed
+     tablet nav when "labels crowd". The donate chip is omitted rather than
+     stacked; the footer and the Philanthropy page carry that information at
+     every width. Revisit when a real donation URL is wired up. */
+  @media (max-width: 1080px) {
+    .nav, .donate { display: none; }
+    .nav[data-open] {
+      /* Wraps onto its own row *below* the wordmark and trigger, so opening
+         the panel never pushes its own toggle off the top of the screen. */
+      order: 1;
+      display: flex; flex-direction: column; align-items: stretch;
+      width: 100%; gap: .25rem; padding-bottom: var(--s3);
+      border-top: 1px solid var(--line); padding-top: var(--s2);
+    }
+    .nav[data-open] a { padding: .8rem 1rem; border-radius: var(--r-sm); }
+
+    /* Flatten the dropdown inside the mobile panel: the group's link, then its
+       children as an indented always-visible list. No nested disclosure —
+       vertical space is free here, and nesting a second toggle inside an open
+       panel buys nothing but keyboard complexity.
+       `!important` beats the UA stylesheet's `[hidden] { display: none }`. */
+    .nav[data-open] .nav__group { display: block; }
+    .nav[data-open] .nav__toggle { display: none; }
+    .nav[data-open] .nav__menu {
+      display: block !important;
+      position: static;
+      min-width: 0;
+      margin: .1rem 0 .35rem;
+      padding: 0 0 0 var(--s2);
+      background: transparent;
+      border: 0;
+      border-left: 1px solid var(--line-2);
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .nav[data-open] .nav__menu a { white-space: normal; font-size: .95rem; }
+
+    .menu-btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      font-family: var(--sans); font-size: .95rem; font-weight: 600;
+      background: var(--white); color: var(--ink);
+      border: 1px solid var(--line-2); border-radius: var(--r-pill);
+      padding: .55rem 1rem; cursor: pointer;
+    }
+  }
+</style>

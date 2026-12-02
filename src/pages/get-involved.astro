@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import NeedsCopy from '../components/NeedsCopy.astro';
+
+const REGISTRY_URL = 'https://redcap.duke.edu/redcap/surveys/?s=48DCTPF93H9TXRW4';
+---
+<Base
+  title="Get Involved"
+  description="Join the Right Brain Stroke Research Registry, come to an event, or read what survivors and caregivers have shared."
+>
+  <PageHero
+    kicker="Get involved"
+    heading="Get Involved"
+    lede="Ways to take part in the work of The Right Hemisphere GARD."
+  />
+
+  <section class="band-white">
+    <div class="shell">
+      <div class="join">
+        <span class="kicker">Join our research</span>
+        <h2>Right Brain Stroke Research Registry</h2>
+        <p>
+          If you have had a right hemisphere stroke, or care for someone who has, you can add
+          your name to the research registry at Duke.
+        </p>
+        <p class="join__promise">
+          There is no obligation. We contact you when you are eligible to help.
+        </p>
+        <NeedsCopy>The registry wording above is a suggestion and still needs client sign-off.</NeedsCopy>
+        <div class="actions">
+          <a class="btn btn--primary" href={REGISTRY_URL} rel="noopener">
+            Join the registry <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <p class="join__note">Opens a Duke REDCap survey on redcap.duke.edu.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="shell">
+      <div class="ways">
+        <div class="way">
+          <h2>Come to an event</h2>
+          <p>Screenings, walks, and community days where the GARD takes part.</p>
+          <a href="/events/">See events <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="way">
+          <h2>Learn and share</h2>
+          <p>Pass on research articles, guides, books, and video to people who need them.</p>
+          <a href="/resources/">Browse resources <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="way">
+          <h2>Hear from survivors</h2>
+          <p>Survivors and caregivers describe life after right hemisphere stroke.</p>
+          <a href="/lived-experience/">Read their stories <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .join { max-width: 46rem; }
+  .join h2 { font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.35rem); margin-top: .4rem; }
+  .join > * + * { margin-top: var(--s3); }
+  .join__promise {
+    font-family: var(--serif);
+    font-size: clamp(1.2rem, 1.05rem + .6vw, 1.45rem);
+    color: var(--ink);
+    border-left: 2px solid var(--brass);
+    padding-left: var(--s3);
+  }
+  .join__note { font-size: .9rem; color: var(--slate); }
+
+  .ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+  .way {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: var(--s4);
+    display: flex; flex-direction: column; gap: var(--s2);
+  }
+  .way h2 { font-size: clamp(1.25rem, 1.1rem + .5vw, 1.5rem); }
+  .way a { margin-top: auto; font-weight: 600; }
+  @media (max-width: 900px) { .ways { grid-template-columns: 1fr; } }
+</style>

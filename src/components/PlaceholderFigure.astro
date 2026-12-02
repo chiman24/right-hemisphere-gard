@@ -1,0 +1,63 @@
+---
+/* Neutral aspect-ratio block standing in for photography that has not been
+   shot or cleared yet. The brief is explicit: label the intended subject and
+   crop, and never fill production mockups with generic stock imagery. */
+interface Props {
+  label: string;
+  crop: string;
+  brief: string;
+  ratio?: string;
+  /* Drops the top margin, for when the plate sits in a grid cell that already
+     owns its spacing rather than following body copy. */
+  flush?: boolean;
+}
+const { label, crop, brief, ratio = '21 / 9', flush = false } = Astro.props;
+---
+<figure class:list={['plate', flush && 'plate--flush']} style={`aspect-ratio:${ratio}`}>
+  <span class="plate__chip">Crop {crop}</span>
+  <figcaption>
+    <b>{label}</b>
+    {brief}
+  </figcaption>
+</figure>
+
+<style>
+  .plate {
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    background:
+      repeating-linear-gradient(115deg, color-mix(in srgb, var(--mist) 60%, transparent) 0 3px, transparent 3px 14px),
+      var(--white);
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: var(--s4);
+    text-align: left;
+    box-shadow: var(--shadow);
+  }
+  .plate--flush { margin-top: 0; }
+  .plate figcaption {
+    background: var(--white);
+    border-radius: var(--r-md);
+    padding: .9rem 1.1rem;
+    max-width: 46ch;
+    font-size: .9rem;
+    line-height: 1.5;
+    color: var(--slate);
+    box-shadow: var(--shadow);
+  }
+  .plate figcaption b {
+    display: block; font-size: .68rem; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--mulberry); margin-bottom: .3rem;
+  }
+  .plate__chip {
+    position: absolute; top: var(--s3); right: var(--s3);
+    background: var(--ink); color: var(--ivory);
+    font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
+    font-weight: 700; padding: .3rem .7rem; border-radius: var(--r-pill);
+  }
+  @media (max-width: 1000px) { .plate { aspect-ratio: 16 / 9 !important; } }
+  @media (max-width: 760px) { .plate { aspect-ratio: 4 / 3 !important; padding: var(--s3); } }
+</style>

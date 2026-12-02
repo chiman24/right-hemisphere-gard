@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+---
+<Base title="Page not found" description="That page could not be found.">
+  <PageHero
+    kicker="404"
+    heading="That page could not be found"
+    lede="The link may be out of date, or the address may have a typo in it. Nothing is wrong on your end."
+  >
+    <div class="actions">
+      <a class="btn btn--primary" href="/resources/">Browse Resources <span aria-hidden="true">→</span></a>
+      <a class="btn btn--soft" href="/">Return Home</a>
+    </div>
+  </PageHero>
+</Base>

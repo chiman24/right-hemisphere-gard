@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="The Right Hemisphere GARD">
+  <rect width="32" height="32" rx="7" fill="#17233B"/>
+  <!-- Two overlapping circles: the wordmark's "connection creates clarity" motif. -->
+  <g fill="none" stroke-width="1.6">
+    <circle cx="13" cy="16" r="7" stroke="#B08A4B"/>
+    <circle cx="19" cy="16" r="7" stroke="#DDE7EB"/>
+  </g>
+</svg>

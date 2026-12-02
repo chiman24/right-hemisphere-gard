@@ -1,0 +1,124 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import EventCard from '../components/EventCard.astro';
+
+const all = await getCollection('events');
+
+/* `endsAt` is derived once in the collection's transform, so this split, the
+   card's `data-ends`, and the client-side freshness check all use the same
+   rule. The split happens at BUILD time, which on a static site means it is
+   only accurate as of the last deploy — see the script at the foot of this
+   page. */
+const now = Date.now();
+
+const upcoming = all
+  .filter((e) => e.data.endsAt.getTime() >= now)
+  .sort((a, b) => a.data.start.getTime() - b.data.start.getTime());
+
+const past = all
+  .filter((e) => e.data.endsAt.getTime() < now)
+  .sort((a, b) => b.data.start.getTime() - a.data.start.getTime());
+---
+<Base
+  title="Events"
+  description="Upcoming events from The Right Hemisphere GARD — conversations, sessions, and gatherings for survivors, families, clinicians, and researchers."
+>
+  <PageHero
+    kicker="Events"
+    heading="Events"
+    lede="Conversations, sessions, and gatherings for everyone connected to right hemisphere stroke. Each listing states where it happens and how to take part."
+  />
+
+  <section class="band-white">
+    <div class="shell">
+      <h2 class="section-heading">Upcoming</h2>
+
+      <div class="event-stack" id="events-upcoming">
+        {upcoming.map((entry) => <EventCard entry={entry} />)}
+      </div>
+
+      {/* Honest empty state. The brief forbids placeholder content reaching
+          production, so an empty calendar says so rather than inventing
+          events to fill the page. Hidden when the script finds live ones. */}
+      <p class="event-empty" id="events-empty" hidden={upcoming.length > 0}>
+        No events are scheduled at the moment. This page is where they will be listed —
+        there is nothing to sign up to yet, and nothing to miss.
+      </p>
+    </div>
+  </section>
+
+  <section id="past-section" hidden={past.length === 0}>
+    <div class="shell">
+      <h2 class="section-heading">Past events</h2>
+      <p class="section-lede">Kept for reference. Registration is closed.</p>
+      <div class="event-stack" id="events-past">
+        {past.map((entry) => <EventCard entry={entry} past={true} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="band-mist">
+    <div class="shell">
+      <div class="prose measure">
+        <h2>About these listings</h2>
+        <p>
+          Times are shown in the timezone each event is run in, stated on the listing.
+          Online events name where they are hosted; in-person events name the venue.
+        </p>
+        <p>
+          The GARD does not provide medical advice at these events, and they are not a
+          substitute for care from a qualified clinician.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  /* A static site freezes "upcoming" at deploy time. If an event passes and
+     nobody pushes a commit, the build keeps listing it as upcoming. This
+     re-checks against the visitor's actual clock and moves anything stale.
+
+     Without JS the build-time split still applies — correct as of the last
+     deploy — so this is a correction, not a dependency. */
+  const upcomingList = document.getElementById('events-upcoming');
+  const pastList = document.getElementById('events-past');
+  const pastSection = document.getElementById('past-section');
+  const empty = document.getElementById('events-empty');
+
+  if (upcomingList && pastList && pastSection && empty) {
+    const now = Date.now();
+
+    for (const card of [...upcomingList.querySelectorAll<HTMLElement>('[data-event]')]) {
+      const ends = Date.parse(card.dataset.ends ?? '');
+      if (Number.isNaN(ends) || ends >= now) continue;
+
+      card.classList.add('is-past');
+      card.querySelector<HTMLElement>('[data-cta-live]')?.setAttribute('hidden', '');
+      card.querySelector<HTMLElement>('[data-cta-passed]')?.removeAttribute('hidden');
+
+      // Past events read newest-first, so a freshly-expired one goes on top.
+      pastList.prepend(card);
+    }
+
+    empty.hidden = upcomingList.children.length > 0;
+    pastSection.hidden = pastList.children.length === 0;
+  }
+</script>
+
+<style>
+  .section-heading { font-size: clamp(1.6rem, 1.25rem + 1.4vw, 2.15rem); margin-bottom: var(--s2); }
+  .section-lede { color: var(--slate); margin-bottom: var(--s4); }
+  .section-heading + .event-stack { margin-top: var(--s4); }
+  .event-stack { display: grid; gap: var(--s3); }
+  .event-empty {
+    max-width: 60ch;
+    padding: var(--s4);
+    background: var(--ivory);
+    border: 1px dashed var(--line-2);
+    border-radius: var(--r-lg);
+    color: var(--charcoal);
+  }
+</style>

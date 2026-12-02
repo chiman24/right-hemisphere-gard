@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ResourceCard from '../components/ResourceCard.astro';
+
+const all = await getCollection('resources');
+
+/* One library for everyone, grouped by what a resource is. The order here is
+   the order the groups appear on the page; a group with nothing in it is not
+   shown. Each `type` must match a value in RESOURCE_TYPES in
+   src/content.config.ts. */
+const GROUPS = [
+  { type: 'research-article', heading: 'Research articles' },
+  { type: 'brochure-guide', heading: 'Brochures and guides' },
+  { type: 'book', heading: 'Books' },
+  { type: 'video', heading: 'Video' },
+  { type: 'research-participation', heading: 'Research participation' }
+] as const;
+
+const groups = GROUPS.map((group) => ({
+  ...group,
+  id: group.type,
+  entries: all.filter((e) => e.data.type === group.type).sort((a, b) => a.data.order - b.data.order)
+})).filter((group) => group.entries.length > 0);
+---
+<Base
+  title="Resources"
+  description="Research articles, guides, books, video, and research opportunities about right hemisphere stroke, for survivors, families, clinicians, and researchers alike."
+>
+  <PageHero
+    kicker="Resource library"
+    heading="Resources for the Right Hemisphere Stroke Community"
+    lede="Research articles, guides, books, video, and research opportunities, in one place for everyone."
+  >
+    <nav class="jump" aria-label="Resource types">
+      <ul>
+        {groups.map((g) => <li><a href={`#${g.id}`}>{g.heading}</a></li>)}
+      </ul>
+    </nav>
+  </PageHero>
+
+  <section class="band-white">
+    <div class="shell">
+      {groups.map((g) => (
+        <section class="group" id={g.id} aria-labelledby={`${g.id}-heading`}>
+          <h2 id={`${g.id}-heading`}>{g.heading}</h2>
+          <div class="res-stack">
+            {g.entries.map((entry) => <ResourceCard entry={entry} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="band-mist">
+    <div class="shell"><div class="prose measure">
+      <h2>About these resources</h2>
+      <p>
+        Nothing here is behind a form or an email address. Each record names its source and,
+        for downloads, the file type and approximate size. Links to other organizations open
+        on their own sites and are governed by their terms and privacy policies.
+      </p>
+    </div></div>
+  </section>
+</Base>
+
+<style>
+  .jump ul { list-style: none; margin: var(--s4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .jump a {
+    display: inline-block; padding: .4rem .85rem; border-radius: var(--r-pill);
+    background: var(--white); border: 1px solid var(--line-2);
+    color: var(--ink); font-weight: 600; font-size: .92rem; text-decoration: none;
+  }
+  .jump a:hover { background: var(--mist); }
+
+  /* Nested <section>, so cancel the global section padding. */
+  .group { padding-block: 0; }
+  .group + .group { margin-top: var(--s6); }
+  .group h2 { font-size: clamp(1.6rem, 1.25rem + 1.4vw, 2.15rem); margin-bottom: var(--s4); }
+  .res-stack { display: grid; gap: var(--s3); }
+  /* Sticky masthead must not cover an anchor destination. */
+  .group { scroll-margin-top: 100px; }
+</style>

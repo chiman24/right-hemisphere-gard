@@ -1,0 +1,174 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import PlaceholderFigure from './PlaceholderFigure.astro';
+
+interface Props {
+  entry: CollectionEntry<'stories'>;
+  /* Heading level, so the entry suits its section without skipping a level. */
+  level?: 2 | 3;
+}
+const { entry, level = 2 } = Astro.props;
+const s = entry.data;
+const Heading = `h${level}` as 'h2' | 'h3';
+const PromptHeading = `h${level + 1}` as 'h3' | 'h4';
+const CategoryHeading = `h${level + 2}` as 'h4' | 'h5';
+
+/* Anything that does not fit a question-and-answer shape lives in the Markdown
+   body and renders as prose. A story may use either path, or both. */
+const { Content } = await render(entry);
+const hasBody = Boolean(entry.body?.trim());
+
+/* Curated, not the full questionnaire: only the answers marked `featured` in
+   the story file. With none marked, the first two stand in, so a new story
+   never renders empty. To change the picks, move `featured: true` in the
+   story's Markdown file. No code change needed. */
+const featured = s.responses?.filter((r) => r.featured) ?? [];
+const responses = featured.length > 0 ? featured : (s.responses?.slice(0, 2) ?? []);
+
+const shared = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC'
+}).format(s.sharedDate);
+
+const shotBrief = `${s.name}, in their own surroundings. No clinical setting, no before-and-after framing. Signed release required.`;
+---
+<article class="story">
+  <header class="story__head">
+    <!-- <div class="story__portrait">
+      {s.portrait ? (
+        <Image src={s.portrait} alt={s.portraitAlt!} widths={[224, 448]} sizes="(max-width: 900px) 40vw, 224px" loading="lazy" />
+      ) : (
+        <PlaceholderFigure label="Portrait needed" crop="4:5" brief={shotBrief} ratio="4 / 5" flush />
+      )}
+    </div> -->
+
+    <div class="story__meta">
+      <span class="kicker">Shared {shared}</span>
+      <Heading>{s.name}</Heading>
+      <CategoryHeading>{s.category}</CategoryHeading>
+      {s.intro && <p class="story__intro">{s.intro}</p>}
+      {s.pending && <span class="pending">{s.pending}</span>}
+    </div>
+  </header>
+
+  {/* Their words, pulled out at size. Never an editor's paraphrase — the brief
+      forbids editing contributor voices into a single recovery narrative. */}
+  {s.pullQuote && (
+    <blockquote class="story__quote">
+      <p>{s.pullQuote}</p>
+    </blockquote>
+  )}
+
+  {responses.length > 0 && (
+    <div class="story__qa">
+      {responses.map(({ prompt, response }) => (
+        <div class="qa">
+          <PromptHeading class="qa__prompt">{prompt}</PromptHeading>
+          {/* A blank line in the source starts a new paragraph; the single line
+              breaks inside one are kept by `white-space: pre-line` below. */}
+          {response.split(/\n\s*\n/).map((para) => (
+            <p class="qa__response">{para}</p>
+          ))}
+        </div>
+      ))}
+    </div>
+  )}
+
+  {hasBody && (
+    <div class="story__prose prose measure">
+      <Content />
+    </div>
+  )}
+</article>
+
+<style>
+  .story {
+    /* The portrait is a left rail; everything else lines up in one text column
+       beside it. Sharing the measurements as variables keeps the quote and the
+       responses aligned with the contributor's name rather than starting back
+       at the page edge. */
+    --rail: 14rem;
+    --rail-gap: clamp(var(--s3), 3vw, var(--s5));
+    padding-block: var(--s6);
+    border-top: 1px solid color-mix(in srgb, var(--brass) 42%, transparent);
+  }
+  .story:first-child { border-top: 0; padding-top: var(--s3); }
+
+  .story__head {
+    display: grid;
+    grid-template-columns: minmax(0, var(--rail)) minmax(0, 1fr);
+    gap: var(--rail-gap);
+    align-items: start;
+  }
+  .story__quote,
+  .story__qa,
+  .story__prose { margin-left: calc(var(--rail) + var(--rail-gap)); }
+  .story__portrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+  }
+  .story__meta { padding-top: .35rem; }
+  /* Scoped to the meta block: `.story h3` would also catch `.qa__prompt` and
+     outrank it on specificity, sizing every question like a person's name. */
+  .story__meta h2, .story__meta h3 {
+    font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2.05rem);
+    margin-top: .3rem;
+    letter-spacing: -.01em;
+  }
+  .story__intro { margin-top: var(--s2); max-width: 56ch; color: var(--slate); }
+  .story__meta .pending { margin-top: var(--s3); }
+
+  .story__quote {
+    /* margin-top only — a `margin` shorthand here would reset the rail indent
+       set above it. */
+    margin-top: var(--s5);
+    padding-left: clamp(var(--s3), 3vw, var(--s4));
+    border-left: 2px solid var(--brass);
+    max-width: 42ch;
+  }
+  .story__quote p {
+    font-family: var(--serif);
+    font-size: clamp(1.3rem, 1.05rem + 1.1vw, 1.85rem);
+    line-height: 1.34;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+
+  /* Capped so the hairlines end with the prose rather than running on past it. */
+  .story__qa { margin-top: var(--s5); display: grid; gap: var(--s4); max-width: 44rem; }
+  .qa { padding-top: var(--s3); border-top: 1px solid var(--line); }
+  .qa__prompt {
+    font-family: var(--serif);
+    font-size: clamp(1.15rem, 1.05rem + .5vw, 1.4rem);
+    font-weight: 600;
+    color: var(--slate);
+    max-width: 46ch;
+  }
+  /* Responses are the contributor's own words, authored as literal YAML blocks
+     (`|-`). `pre-line` keeps the line breaks they typed — several answers are
+     lists — while still collapsing runs of spaces and wrapping normally. */
+  .qa__response { margin-top: .6rem; max-width: 62ch; white-space: pre-line; }
+  /* A blank line in the source earns a real paragraph gap, not an empty line. */
+  .qa__response + .qa__response { margin-top: var(--s2); }
+
+  .story__prose { margin-top: var(--s4); }
+
+  @media (max-width: 900px) {
+    .story { padding-block: var(--s5); }
+    .story__head { grid-template-columns: 1fr; gap: var(--s3); }
+    .story__portrait { max-width: 13rem; }
+    /* The rail is gone at this width, so the indent goes with it. */
+    .story__quote,
+    .story__qa,
+    .story__prose { margin-left: 0; }
+  }
+</style>

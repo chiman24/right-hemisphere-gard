@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.env
+infra/.terraform/
+infra/*.tfstate*
+infra/*.tfvars
+# Saved plans embed resolved variable values, including basic_auth.
+infra/tfplan*
+.DS_Store
+.claude/settings.local.json
+.playwright-mcp/
+# Working notes with client contact details. Never commit.
+RIGHT-GARD-RESTRUCTURE-TASKS.md

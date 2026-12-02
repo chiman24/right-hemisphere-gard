@@ -1,0 +1,169 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'resources'>;
+}
+const { entry } = Astro.props;
+const r = entry.data;
+
+/* Short labels for the card's left rail. The page groups by these same types
+   under fuller headings (see src/pages/resources.astro). */
+const TYPE_LABEL: Record<string, string> = {
+  'research-article': 'Research article',
+  'brochure-guide': 'Guide',
+  book: 'Book',
+  video: 'Video',
+  'research-participation': 'Research study'
+};
+
+const TYPE_GLYPH: Record<string, string> = {
+  'research-article': '§',
+  'brochure-guide': '❐',
+  book: '❡',
+  video: '▶',
+  'research-participation': '✦'
+};
+
+const fmtDate = (d?: Date) =>
+  d ? d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' }) : null;
+
+const isExternal = Boolean(r.externalUrl);
+const href = r.externalUrl ?? r.downloadFile ?? null;
+const sourceDomain = r.externalUrl ? new URL(r.externalUrl).hostname.replace(/^www\./, '') : null;
+
+// The brief wants concrete action labels, never "Learn more".
+const ctaLabel = isExternal
+  ? r.type === 'video'
+    ? `Watch on ${r.source}`
+    : r.type === 'book'
+      ? `View on ${sourceDomain}`
+      : `Open on ${sourceDomain}`
+  : `Download ${r.fileType ?? 'file'}`;
+---
+<article class="rcard">
+  <div class="rcard__rail">
+    <span class="rcard__glyph" aria-hidden="true">{TYPE_GLYPH[r.type]}</span>
+    <span class="rcard__fmt">{TYPE_LABEL[r.type]}</span>
+  </div>
+
+  <div class="rcard__body">
+    <h3>{href ? <a href={href} rel={isExternal ? 'noopener' : undefined}>{r.title}</a> : r.title}</h3>
+    <p>{r.summary}</p>
+    {r.gardianAuthored && (
+      <div class="tags"><span class="tag tag--gardian">By Right GARDians</span></div>
+    )}
+    {r.pending && <span class="pending">{r.pending}</span>}
+    {r.accessibilityNote && <span class="rcard__a11y">Accessibility: {r.accessibilityNote}</span>}
+  </div>
+
+  <div class="rcard__side">
+    <b>Source</b>
+    <span class:list={[r.source.startsWith('[') && 'bracket']}>{r.source}</span>
+
+    {isExternal ? (
+      <>
+        <b>Access</b>
+        <span>External page — opens {sourceDomain}</span>
+      </>
+    ) : (
+      <>
+        <b>File</b>
+        <span>
+          {r.fileType ?? <span class="bracket">[file type]</span>}
+          {' · '}
+          {r.fileSize ?? <span class="bracket">[≈ size]</span>}
+        </span>
+      </>
+    )}
+
+    <b>{isExternal ? 'Last reviewed' : 'Published'}</b>
+    <span>
+      {fmtDate(isExternal ? r.reviewedDate : r.publishedDate) ?? <span class="bracket">[date]</span>}
+    </span>
+
+    {href ? (
+      <a
+        class="rcard__cta"
+        href={href}
+        rel={isExternal ? 'noopener' : undefined}
+        {...(isExternal ? {} : { download: '' })}
+      >
+        <span class="pillbox">{ctaLabel} <span aria-hidden="true">{isExternal ? '↗' : '↓'}</span></span>
+      </a>
+    ) : (
+      /* No destination yet. A link to "#" would be a dead end, so state the
+         status instead — the brief forbids shipping either. */
+      <span class="rcard__cta rcard__cta--pending">
+        <span class="pillbox pillbox--pending">Not yet available</span>
+      </span>
+    )}
+  </div>
+</article>
+
+<style>
+  .rcard {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 18rem);
+    overflow: hidden;
+    transition: box-shadow .18s ease, border-color .18s ease;
+  }
+  .rcard:hover { box-shadow: var(--shadow-lift); border-color: transparent; }
+
+  .rcard__rail {
+    background: var(--mist);
+    padding: var(--s4) var(--s3);
+    display: flex; flex-direction: column; gap: .4rem;
+    align-items: flex-start; justify-content: flex-start;
+  }
+  .rcard__fmt { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--ink); }
+  .rcard__glyph { font-size: 1.5rem; line-height: 1; color: var(--slate); }
+
+  .rcard__body { padding: var(--s4); }
+  .rcard h3 { font-size: clamp(1.25rem, 1.1rem + .6vw, 1.55rem); margin-bottom: .5rem; }
+  .rcard h3 a { color: inherit; text-decoration: none; text-decoration-color: var(--brass); text-underline-offset: 5px; }
+  .rcard h3 a:hover { text-decoration: underline; }
+  .rcard p { font-size: 1.01rem; color: color-mix(in srgb, var(--charcoal) 84%, var(--white)); max-width: 56ch; }
+  .rcard__a11y { display: block; margin-top: .5rem; font-size: .82rem; color: var(--slate); max-width: 56ch; }
+
+  .rcard__side {
+    padding: var(--s4) var(--s3);
+    background: var(--ivory);
+    display: flex; flex-direction: column; gap: .35rem;
+    font-size: .86rem; color: var(--slate);
+  }
+  .rcard__side b {
+    display: block; font-size: .66rem; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--charcoal); margin-top: .5rem;
+  }
+  .rcard__side b:first-of-type { margin-top: 0; }
+
+  .rcard__cta {
+    margin-top: auto; padding-top: var(--s3); align-self: flex-start;
+    display: inline-flex; align-items: center; gap: .5rem;
+    font-weight: 600; font-size: .95rem; color: var(--ink); text-decoration: none;
+  }
+  .pillbox {
+    background: var(--ink); color: var(--ivory);
+    border-radius: var(--r-pill); padding: .6rem 1.05rem;
+    display: inline-flex; gap: .5rem; align-items: center;
+    white-space: nowrap; transition: background .16s ease;
+  }
+  .rcard__cta:not(.rcard__cta--pending):hover .pillbox { background: var(--mulberry); }
+  .pillbox--pending {
+    background: transparent; color: var(--mulberry);
+    border: 1px dashed var(--line-2); font-weight: 600;
+  }
+
+  /* Mulberry is the palette's sparing accent; ~8:1 on ivory. */
+  .tag--gardian { color: var(--mulberry); border-color: color-mix(in srgb, var(--mulberry) 35%, transparent); }
+
+  @media (max-width: 1000px) {
+    .rcard { grid-template-columns: 1fr; }
+    .rcard__rail { flex-direction: row; align-items: center; gap: .75rem; padding: var(--s2) var(--s4); }
+    .rcard__side { border-top: 1px solid var(--line); }
+  }
+</style>
